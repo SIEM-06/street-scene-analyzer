@@ -29,6 +29,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from street_scene.config import CountConfig
 from street_scene.detectors.yolox import YoloxDetector
 from street_scene.models import model_path
 
@@ -119,11 +120,12 @@ def main() -> None:
         detections[name] = [(d.label, d.score) for d in detector.detect(image, 0.1)]
     dev, test = files[0::2], files[1::2]
 
-    thresholds = [round(float(t), 2) for t in np.arange(0.2, 0.75, 0.05)]
+    thresholds = [round(float(t), 2) for t in np.arange(0.10, 0.75, 0.05)]
     dev_sweep = {
         f"{t:.2f}": summarise(collect(dev, subset, detections, t)["all"]) for t in thresholds
     }
     selected = min(thresholds, key=lambda t: dev_sweep[f"{t:.2f}"]["mae"])
+    pipeline_default = CountConfig().score
     test_pairs = collect(test, subset, detections, selected)
     excluded = sum(len(subset[name]["crowd_classes"]) for name in test)
     report = {
@@ -133,6 +135,7 @@ def main() -> None:
         "images": {"dev": len(dev), "test": len(test)},
         "dev_sweep": dev_sweep,
         "selected_threshold": selected,
+        "pipeline_default_threshold": pipeline_default,
         "test": {
             "threshold": selected,
             "overall": summarise(test_pairs["all"]),
@@ -142,7 +145,7 @@ def main() -> None:
         },
         "test_at_other_thresholds": {
             f"{t:.2f}": summarise(collect(test, subset, detections, t)["all"])
-            for t in (0.25, 0.35, 0.45, 0.55, 0.65)
+            for t in (0.15, 0.25, 0.35, 0.45, 0.55, 0.65)
         },
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)

@@ -61,6 +61,7 @@ ignore = ["RUF001", "RUF002", "RUF003"]  # Turkish characters are intentional
 [tool.ruff.lint.per-file-ignores]
 "src/street_scene/cli.py" = ["B008", "UP007", "UP045"]  # typer option defaults / Optional
 "src/street_scene/api.py" = ["B008"]
+"scripts/render_results.py" = ["E501"]  # one table row per line reads better
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

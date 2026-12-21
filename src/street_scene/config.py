@@ -19,14 +19,14 @@ class _Section(BaseModel):
 class EnhanceConfig(_Section):
     """Thresholds of the quality diagnostic. An operation runs only when its test fires."""
 
-    dark_mean: float = Field(0.30, description="apply gamma when mean luma is below this")
+    dark_mean: float = Field(0.25, description="apply gamma when mean luma is below this")
     target_mean: float = Field(0.45, description="gamma is solved to reach this mean luma")
     low_contrast_spread: float = Field(
         0.35, description="apply CLAHE when the p5..p95 luma spread is below this"
     )
     haze_score: float = Field(0.30, description="dehaze when the haze score exceeds this")
     noise_sigma: float = Field(6.0, description="denoise when estimated sigma (0-255) exceeds this")
-    cast_strength: float = Field(0.30, description="white-balance above this grey-world deviation")
+    cast_strength: float = Field(0.32, description="white-balance above this grey-world deviation")
     force_all: bool = Field(False, description="ablation only: run every operation")
 
 
@@ -75,7 +75,11 @@ class AnonymiseConfig(_Section):
 
 
 class CountConfig(_Section):
-    score: float = Field(0.45, description="confidence threshold used for the counts")
+    score: float = Field(
+        0.25,
+        description="confidence threshold used for the counts (chosen on the dev half of the "
+        "counting benchmark, see reports/counting_eval.json)",
+    )
     nms_iou: float = 0.45
     classes: list[str] = Field(
         default_factory=lambda: [

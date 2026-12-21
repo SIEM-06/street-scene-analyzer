@@ -4,12 +4,12 @@
 # Stage order is fixed: enhance -> anonymise -> count -> compose -> ocr -> card.
 enhance:
   enabled: true
-  dark_mean: 0.3
+  dark_mean: 0.25
   target_mean: 0.45
   low_contrast_spread: 0.35
   haze_score: 0.3
   noise_sigma: 6.0
-  cast_strength: 0.3
+  cast_strength: 0.32
   force_all: false
 anonymise:
   enabled: true
@@ -31,7 +31,7 @@ anonymise:
   mosaic_cells: 4
 count:
   enabled: true
-  score: 0.45
+  score: 0.25
   nms_iou: 0.45
   classes:
   - person

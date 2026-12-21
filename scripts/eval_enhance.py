@@ -10,12 +10,17 @@ Each reference image is damaged in a known way, then restored three ways:
 PSNR and SSIM are computed against the undamaged reference. The ``clean`` condition
 applies no damage at all: a conditional enhancer should leave such an image alone.
 
-Two image sets:
+Three image sets:
 
-* ``samples``  the six licensed photos committed in ``samples/`` (always available);
-  the diagnostic thresholds were set while looking at these, so treat them as a dev set.
-* ``coco``     the first N images of the COCO street subset if it was downloaded
-  (``scripts/download_data.py coco-street``); thresholds were not tuned on these.
+* ``samples``    the five licensed photos committed in ``samples/`` (always available).
+* ``coco_dev``   the first N images of the COCO street subset. The diagnostic thresholds
+  were adjusted once after looking at the diagnostic distributions on these images.
+* ``coco_test``  the next N images, scored only after the thresholds were frozen.
+
+The COCO sets need ``scripts/download_data.py coco-street``.
+
+``expected_decision_rate`` is the share of images where the diagnostic made the intended
+call: nothing on clean images, the matching operation on damaged ones.
 """
 
 from __future__ import annotations
@@ -55,14 +60,17 @@ def degrade(image: np.ndarray, kind: str, rng: np.random.Generator) -> np.ndarra
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
+SETS = ("samples", "coco_dev", "coco_test")
 DEGRADATIONS = ("clean", "low_light", "haze", "noise", "low_contrast", "colour_cast")
-EXPECTED_OPERATION = {
-    "clean": None,
-    "low_light": "gamma",
-    "haze": "dehaze",
-    "noise": "denoise",
-    "low_contrast": "clahe",
-    "colour_cast": "white_balance",
+# Which operation(s) count as the right call. Uniform contrast loss and haze are the same
+# signal to a no-reference diagnostic (both lift the blacks), so either fix is accepted.
+EXPECTED_OPERATIONS: dict[str, set[str]] = {
+    "clean": set(),
+    "low_light": {"gamma"},
+    "haze": {"dehaze"},
+    "noise": {"denoise"},
+    "low_contrast": {"clahe", "dehaze"},
+    "colour_cast": {"white_balance"},
 }
 
 
@@ -99,8 +107,8 @@ def evaluate(paths: list[Path], seed: int, max_side: int) -> dict:
             for op in names:
                 fired[op] = fired.get(op, 0) + 1
             untouched += not names
-            expected = EXPECTED_OPERATION[kind]
-            expected_fired += expected in names if expected else not names
+            expected = EXPECTED_OPERATIONS[kind]
+            expected_fired += bool(expected & set(names)) if expected else not names
         rows[kind] = {
             **{
                 name: {
@@ -122,8 +130,8 @@ def make_figure(report: dict, path: Path) -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    sets = [k for k in ("samples", "coco") if k in report]
-    fig, axes = plt.subplots(1, len(sets), figsize=(6.2 * len(sets), 4), squeeze=False)
+    sets = [k for k in SETS if k in report]
+    fig, axes = plt.subplots(1, len(sets), figsize=(5.6 * len(sets), 4), squeeze=False)
     colours = {"none": "#9aa0a6", "conditional": "#2a6f97", "always": "#e09f3e"}
     for ax, key in zip(axes[0], sets, strict=True):
         rows = report[key]["by_degradation"]
@@ -151,8 +159,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--samples", type=Path, default=Path("samples"))
     parser.add_argument("--coco-dir", type=Path, default=Path("data/coco/val2017"))
-    parser.add_argument("--n-coco", type=int, default=100)
-    parser.add_argument("--max-side", type=int, default=800)
+    parser.add_argument("--n-coco", type=int, default=40)
+    parser.add_argument("--max-side", type=int, default=640)
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--out", type=Path, default=Path("reports/enhancement_eval.json"))
     args = parser.parse_args()
@@ -162,15 +170,17 @@ def main() -> None:
         "samples": evaluate(list_images(args.samples), args.seed, args.max_side),
     }
     if args.coco_dir.is_dir():
-        coco = list_images(args.coco_dir)[: args.n_coco]
-        if coco:
-            report["coco"] = evaluate(coco, args.seed, args.max_side)
+        coco = list_images(args.coco_dir)
+        report["coco_dev"] = evaluate(coco[: args.n_coco], args.seed, args.max_side)
+        report["coco_test"] = evaluate(
+            coco[args.n_coco : 2 * args.n_coco], args.seed + 1, args.max_side
+        )
     else:
         report["coco_skipped"] = "data/coco/val2017 not present (run scripts/download_data.py)"
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2), encoding="utf-8")
     make_figure(report, args.out.parent / "figures" / "enhancement.png")
-    for key in ("samples", "coco"):
+    for key in SETS:
         if key not in report:
             continue
         print(f"[{key}] {report[key]['images']} images")

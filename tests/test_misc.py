@@ -192,3 +192,16 @@ def test_tesseract_reads_a_clean_turkish_sign():
     image = render_sign("ÇIKIŞ", np.random.default_rng(0), "clean")
     texts = [line.text for line in TesseractEngine().read(image)]
     assert "ÇIKIŞ" in texts
+
+
+def test_readme_results_table_is_the_generated_one():
+    """The README may only quote the table rendered from the JSON files in reports/."""
+    root = Path(__file__).resolve().parents[1]
+    results = root / "reports" / "RESULTS.md"
+    if not results.is_file():
+        pytest.skip("reports/RESULTS.md not generated")
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    start, end = "<!-- results:start -->", "<!-- results:end -->"
+    block = readme.split(start, 1)[1].split(end, 1)[0].strip()
+    table = results.read_text(encoding="utf-8").split("\n\n", 2)[2].strip()
+    assert block == table
