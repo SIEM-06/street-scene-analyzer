@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "tool": "street-scene-analyzer 0.1.0",
+  "source": "signal_and_sign.jpg",
+  "image": {
+    "width": 1024,
+    "height": 683
+  },
+  "privacy": {
+    "anonymised": true,
+    "mode": "default",
+    "method": "blur",
+    "redactions": {},
+    "redacted_area_fraction": 0.0,
+    "note": "Blurring is best-effort and not a legal anonymisation guarantee."
+  },
+  "enhancement": {
+    "diagnostics": {
+      "mean_luma": 0.5951,
+      "spread": 0.8941,
+      "haze": 0.0745,
+      "noise_sigma": 2.471,
+      "cast": 0.0864
+    },
+    "applied": []
+  },
+  "counts": {
+    "traffic light": 2
+  },
+  "objects": [
+    {
+      "label": "traffic light",
+      "score": 0.884,
+      "box": [
+        108,
+        7,
+        302,
+        325
+      ]
+    },
+    {
+      "label": "traffic light",
+      "score": 0.562,
+      "box": [
+        276,
+        534,
+        575,
+        676
+      ]
+    }
+  ],
+  "composition": {
+    "method": "colour-position heuristic (not semantic segmentation)",
+    "sky_fraction": 0.0123,
+    "vegetation_fraction": 0.1608,
+    "other_fraction": 0.8269
+  },
+  "signs": [
+    {
+      "text": "ITSILANO",
+      "confidence": 90.0,
+      "box": [
+        385,
+        270,
+        649,
+        335
+      ]
+    },
+    {
+      "text": "BEACH",
+      "confidence": 96.0,
+      "box": [
+        385,
+        358,
+        614,
+        398
+      ]
+    }
+  ],
+  "timings_ms": {
+    "enhance": 59.13,
+    "anonymise": 307.68,
+    "count": 0.04,
+    "compose": 5.61,
+    "ocr": 1638.72,
+    "card": 0.83,
+    "total": 2012.01
+  },
+  "warnings": []
+}

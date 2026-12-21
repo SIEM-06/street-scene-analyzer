@@ -1,0 +1,438 @@
+{
+  "caveats": [
+    "Open Images faces skew medium/large; small street-level faces are rare here.",
+    "Annotation is not exhaustive, so redacted area is a cost proxy only.",
+    "Coverage recall says the region was obfuscated, not that identification is impossible (clothing, gait, context and vehicle appearance remain)."
+  ],
+  "faces": {
+    "dataset": "Open Images V7 validation, 'Human face' boxes (depictions excluded)",
+    "images": 378,
+    "faces_scored": 816,
+    "group_of_faces_excluded": 28,
+    "min_coverage": 0.8,
+    "configs": {
+      "single pass, score>=0.9": {
+        "overall": {
+          "n": 816,
+          "recall": 0.5196
+        },
+        "by_group": {
+          "street": {
+            "n": 570,
+            "recall": 0.4825
+          },
+          "general": {
+            "n": 246,
+            "recall": 0.6057
+          }
+        },
+        "by_face_height": {
+          "<24 px": {
+            "n": 44,
+            "recall": 0.0227
+          },
+          "24-48 px": {
+            "n": 144,
+            "recall": 0.1389
+          },
+          "48-96 px": {
+            "n": 274,
+            "recall": 0.5547
+          },
+          ">=96 px": {
+            "n": 354,
+            "recall": 0.709
+          }
+        },
+        "mean_redacted_area": 0.0803,
+        "seconds_per_image": 0.037
+      },
+      "single pass, score>=0.6": {
+        "overall": {
+          "n": 816,
+          "recall": 0.8248
+        },
+        "by_group": {
+          "street": {
+            "n": 570,
+            "recall": 0.8175
+          },
+          "general": {
+            "n": 246,
+            "recall": 0.8415
+          }
+        },
+        "by_face_height": {
+          "<24 px": {
+            "n": 44,
+            "recall": 0.2955
+          },
+          "24-48 px": {
+            "n": 144,
+            "recall": 0.7083
+          },
+          "48-96 px": {
+            "n": 274,
+            "recall": 0.8796
+          },
+          ">=96 px": {
+            "n": 354,
+            "recall": 0.8955
+          }
+        },
+        "mean_redacted_area": 0.1062,
+        "seconds_per_image": 0.037
+      },
+      "single pass, score>=0.3": {
+        "overall": {
+          "n": 816,
+          "recall": 0.8958
+        },
+        "by_group": {
+          "street": {
+            "n": 570,
+            "recall": 0.8947
+          },
+          "general": {
+            "n": 246,
+            "recall": 0.8984
+          }
+        },
+        "by_face_height": {
+          "<24 px": {
+            "n": 44,
+            "recall": 0.6364
+          },
+          "24-48 px": {
+            "n": 144,
+            "recall": 0.8472
+          },
+          "48-96 px": {
+            "n": 274,
+            "recall": 0.927
+          },
+          ">=96 px": {
+            "n": 354,
+            "recall": 0.9237
+          }
+        },
+        "mean_redacted_area": 0.121,
+        "seconds_per_image": 0.037
+      },
+      "+ native tiles": {
+        "overall": {
+          "n": 816,
+          "recall": 0.9179
+        },
+        "by_group": {
+          "street": {
+            "n": 570,
+            "recall": 0.9175
+          },
+          "general": {
+            "n": 246,
+            "recall": 0.9187
+          }
+        },
+        "by_face_height": {
+          "<24 px": {
+            "n": 44,
+            "recall": 0.75
+          },
+          "24-48 px": {
+            "n": 144,
+            "recall": 0.9028
+          },
+          "48-96 px": {
+            "n": 274,
+            "recall": 0.938
+          },
+          ">=96 px": {
+            "n": 354,
+            "recall": 0.9294
+          }
+        },
+        "mean_redacted_area": 0.1423,
+        "seconds_per_image": 0.145
+      },
+      "+ 2x zoomed tiles": {
+        "overall": {
+          "n": 816,
+          "recall": 0.9363
+        },
+        "by_group": {
+          "street": {
+            "n": 570,
+            "recall": 0.9386
+          },
+          "general": {
+            "n": 246,
+            "recall": 0.9309
+          }
+        },
+        "by_face_height": {
+          "<24 px": {
+            "n": 44,
+            "recall": 0.8409
+          },
+          "24-48 px": {
+            "n": 144,
+            "recall": 0.9167
+          },
+          "48-96 px": {
+            "n": 274,
+            "recall": 0.9562
+          },
+          ">=96 px": {
+            "n": 354,
+            "recall": 0.9407
+          }
+        },
+        "mean_redacted_area": 0.2299,
+        "seconds_per_image": 0.5
+      },
+      "tiles, skip faces on traffic lights": {
+        "overall": {
+          "n": 816,
+          "recall": 0.9179
+        },
+        "by_group": {
+          "street": {
+            "n": 570,
+            "recall": 0.9175
+          },
+          "general": {
+            "n": 246,
+            "recall": 0.9187
+          }
+        },
+        "by_face_height": {
+          "<24 px": {
+            "n": 44,
+            "recall": 0.75
+          },
+          "24-48 px": {
+            "n": 144,
+            "recall": 0.9028
+          },
+          "48-96 px": {
+            "n": 274,
+            "recall": 0.938
+          },
+          ">=96 px": {
+            "n": 354,
+            "recall": 0.9294
+          }
+        },
+        "mean_redacted_area": 0.1423,
+        "seconds_per_image": 0.145
+      },
+      "tiles + head fallback (default)": {
+        "overall": {
+          "n": 816,
+          "recall": 0.9252
+        },
+        "by_group": {
+          "street": {
+            "n": 570,
+            "recall": 0.9228
+          },
+          "general": {
+            "n": 246,
+            "recall": 0.9309
+          }
+        },
+        "by_face_height": {
+          "<24 px": {
+            "n": 44,
+            "recall": 0.7727
+          },
+          "24-48 px": {
+            "n": 144,
+            "recall": 0.9097
+          },
+          "48-96 px": {
+            "n": 274,
+            "recall": 0.938
+          },
+          ">=96 px": {
+            "n": 354,
+            "recall": 0.9407
+          }
+        },
+        "mean_redacted_area": 0.1507,
+        "seconds_per_image": 0.431
+      },
+      "strict (zoomed tiles, whole persons)": {
+        "overall": {
+          "n": 816,
+          "recall": 0.9571
+        },
+        "by_group": {
+          "street": {
+            "n": 570,
+            "recall": 0.9614
+          },
+          "general": {
+            "n": 246,
+            "recall": 0.9472
+          }
+        },
+        "by_face_height": {
+          "<24 px": {
+            "n": 44,
+            "recall": 0.9091
+          },
+          "24-48 px": {
+            "n": 144,
+            "recall": 0.9375
+          },
+          "48-96 px": {
+            "n": 274,
+            "recall": 0.9635
+          },
+          ">=96 px": {
+            "n": 354,
+            "recall": 0.9661
+          }
+        },
+        "mean_redacted_area": 0.2728,
+        "seconds_per_image": 0.785
+      }
+    },
+    "score_sweep_tiles_faces_only": {
+      "0.1": {
+        "recall": 0.9779,
+        "mean_redacted_area": 0.5119
+      },
+      "0.2": {
+        "recall": 0.9596,
+        "mean_redacted_area": 0.3155
+      },
+      "0.3": {
+        "recall": 0.9363,
+        "mean_redacted_area": 0.2299
+      },
+      "0.4": {
+        "recall": 0.9167,
+        "mean_redacted_area": 0.1781
+      },
+      "0.5": {
+        "recall": 0.9056,
+        "mean_redacted_area": 0.1464
+      },
+      "0.6": {
+        "recall": 0.886,
+        "mean_redacted_area": 0.1267
+      },
+      "0.7": {
+        "recall": 0.8676,
+        "mean_redacted_area": 0.1114
+      },
+      "0.8": {
+        "recall": 0.8235,
+        "mean_redacted_area": 0.1027
+      },
+      "0.9": {
+        "recall": 0.6201,
+        "mean_redacted_area": 0.0824
+      }
+    }
+  },
+  "plates": {
+    "dataset": "Open Images V7 validation, 'Vehicle registration plate' boxes",
+    "images": 300,
+    "plates_scored": 412,
+    "min_coverage": 0.8,
+    "plate_centre_inside_a_detected_vehicle": {
+      "n": 412,
+      "recall": 0.983
+    },
+    "configs": {
+      "heuristic only": {
+        "overall": {
+          "n": 412,
+          "recall": 0.3374
+        },
+        "by_plate_width": {
+          "<40 px": {
+            "n": 106,
+            "recall": 0.3113
+          },
+          "40-80 px": {
+            "n": 61,
+            "recall": 0.4262
+          },
+          ">=80 px": {
+            "n": 245,
+            "recall": 0.3265
+          }
+        },
+        "mean_redacted_area": 0.0732
+      },
+      "heuristic, band if none found": {
+        "overall": {
+          "n": 412,
+          "recall": 0.3374
+        },
+        "by_plate_width": {
+          "<40 px": {
+            "n": 106,
+            "recall": 0.3113
+          },
+          "40-80 px": {
+            "n": 61,
+            "recall": 0.4262
+          },
+          ">=80 px": {
+            "n": 245,
+            "recall": 0.3265
+          }
+        },
+        "mean_redacted_area": 0.0742
+      },
+      "band (default)": {
+        "overall": {
+          "n": 412,
+          "recall": 0.9515
+        },
+        "by_plate_width": {
+          "<40 px": {
+            "n": 106,
+            "recall": 0.8868
+          },
+          "40-80 px": {
+            "n": 61,
+            "recall": 0.9672
+          },
+          ">=80 px": {
+            "n": 245,
+            "recall": 0.9755
+          }
+        },
+        "mean_redacted_area": 0.412
+      },
+      "strict (band and heuristic)": {
+        "overall": {
+          "n": 412,
+          "recall": 0.9515
+        },
+        "by_plate_width": {
+          "<40 px": {
+            "n": 106,
+            "recall": 0.8868
+          },
+          "40-80 px": {
+            "n": 61,
+            "recall": 0.9672
+          },
+          ">=80 px": {
+            "n": 245,
+            "recall": 0.9755
+          }
+        },
+        "mean_redacted_area": 0.412
+      }
+    }
+  }
+}

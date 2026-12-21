@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "tool": "street-scene-analyzer 0.1.0",
+  "source": "bicycle_signal.jpg",
+  "image": {
+    "width": 1024,
+    "height": 768
+  },
+  "privacy": {
+    "anonymised": true,
+    "mode": "default",
+    "method": "blur",
+    "redactions": {},
+    "redacted_area_fraction": 0.0,
+    "note": "Blurring is best-effort and not a legal anonymisation guarantee."
+  },
+  "enhancement": {
+    "diagnostics": {
+      "mean_luma": 0.4252,
+      "spread": 0.9529,
+      "haze": 0.0079,
+      "noise_sigma": 0.7413,
+      "cast": 0.1072
+    },
+    "applied": []
+  },
+  "counts": {
+    "traffic light": 2
+  },
+  "objects": [
+    {
+      "label": "traffic light",
+      "score": 0.94,
+      "box": [
+        669,
+        25,
+        844,
+        575
+      ]
+    },
+    {
+      "label": "traffic light",
+      "score": 0.863,
+      "box": [
+        449,
+        278,
+        637,
+        565
+      ]
+    }
+  ],
+  "composition": {
+    "method": "colour-position heuristic (not semantic segmentation)",
+    "sky_fraction": 0.1995,
+    "vegetation_fraction": 0.0999,
+    "other_fraction": 0.7006
+  },
+  "signs": [],
+  "timings_ms": {
+    "enhance": 77.33,
+    "anonymise": 311.59,
+    "count": 0.05,
+    "compose": 6.38,
+    "ocr": 2788.4,
+    "card": 1.14,
+    "total": 3184.89
+  },
+  "warnings": []
+}

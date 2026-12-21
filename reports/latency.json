@@ -1,0 +1,44 @@
+{
+  "images": 5,
+  "repeat": 3,
+  "mean_megapixels": 0.662,
+  "model_load_ms": 172.2,
+  "strict": false,
+  "stages": {
+    "enhance": {
+      "mean_ms": 58.0,
+      "p50_ms": 60.8,
+      "p95_ms": 72.0
+    },
+    "anonymise": {
+      "mean_ms": 416.9,
+      "p50_ms": 406.1,
+      "p95_ms": 494.1
+    },
+    "count": {
+      "mean_ms": 0.0,
+      "p50_ms": 0.0,
+      "p95_ms": 0.1
+    },
+    "compose": {
+      "mean_ms": 10.7,
+      "p50_ms": 10.2,
+      "p95_ms": 14.8
+    },
+    "ocr": {
+      "mean_ms": 1452.4,
+      "p50_ms": 1389.6,
+      "p95_ms": 2675.9
+    },
+    "card": {
+      "mean_ms": 1.0,
+      "p50_ms": 1.0,
+      "p95_ms": 1.2
+    },
+    "total": {
+      "mean_ms": 1939.0,
+      "p50_ms": 1823.0,
+      "p95_ms": 3211.5
+    }
+  }
+}

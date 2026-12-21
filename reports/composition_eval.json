@@ -1,0 +1,38 @@
+{
+  "method": "colour-position heuristic (not semantic segmentation)",
+  "warning": "Synthetic drawn scenes only. Not validated on real photographs.",
+  "synthetic": {
+    "scenes": 200,
+    "sky_fraction_mae": 0.0163,
+    "vegetation_fraction_mae": 0.0272,
+    "sky_iou": 0.9287,
+    "vegetation_iou": 0.6228
+  },
+  "sample_photos_no_ground_truth": {
+    "avenue_traffic.jpg": {
+      "sky_fraction": 0.2979,
+      "vegetation_fraction": 0.0897,
+      "other_fraction": 0.6123
+    },
+    "bicycle_signal.jpg": {
+      "sky_fraction": 0.1995,
+      "vegetation_fraction": 0.0999,
+      "other_fraction": 0.7006
+    },
+    "rural_road_truck.jpg": {
+      "sky_fraction": 0.1331,
+      "vegetation_fraction": 0.1203,
+      "other_fraction": 0.7466
+    },
+    "signal_and_sign.jpg": {
+      "sky_fraction": 0.0123,
+      "vegetation_fraction": 0.1608,
+      "other_fraction": 0.8269
+    },
+    "street_sign_hillside.jpg": {
+      "sky_fraction": 0.1314,
+      "vegetation_fraction": 0.0215,
+      "other_fraction": 0.8472
+    }
+  }
+}

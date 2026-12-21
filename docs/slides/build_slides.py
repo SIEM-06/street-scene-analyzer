@@ -374,7 +374,7 @@ def build() -> Path:
     d.text(
         s,
         f"Photo: Daniel Oines, CC BY 2.0 (no identifiable people, plates unreadable at source). "
-        f"Mean latency on 4 CPU cores: {stages_ms['total']['mean_ms'] / 1000:.1f} s per image, "
+        f"Mean latency on CPU (2 cores): {stages_ms['total']['mean_ms'] / 1000:.1f} s per image, "
         f"of which OCR {stages_ms['ocr']['mean_ms'] / 1000:.1f} s.",
         0.6, 5.4, 7.5, 1.0, size=14, colour=MUTED,
     )  # fmt: skip
@@ -383,7 +383,7 @@ def build() -> Path:
     s = d.slide("What failed, and what was cut", "Dead ends")
     rows = [
         ["Idea", "What happened", "Decision"],
-        ["Landmark matching\n(SIFT / ORB + RANSAC)", "Course version: 0 of 6 landmarks recognised",
+        ["Landmark matching\n(SIFT / ORB + RANSAC)", "Course version: no test landmark recognised",
          "Cut: needs learned retrieval and a gallery"],
         ["Season transfer (CycleGAN)", "Makes pictures, measures nothing",
          "Cut: invented pixels do not belong in analytics"],
@@ -452,7 +452,7 @@ def build() -> Path:
         6.9, 2.4, 5.9, 3.5, size=17,
     )  # fmt: skip
     d.text(
-        s, "Code, reports and this deck: github.com/SIEM-06/street-scene-analyzer",
+        s, "Every number on these slides is read from reports/ when the deck is built.",
         0.6, 6.25, 12.3, 0.4, size=15, colour=MUTED,
     )  # fmt: skip
 

@@ -1,0 +1,90 @@
+{
+  "avenue_traffic.jpg": {
+    "counts": {
+      "car": 12,
+      "truck": 1
+    },
+    "redactions": {
+      "plate_band": 13
+    },
+    "redacted_area_fraction": 0.0195,
+    "signs": [],
+    "composition": {
+      "sky_fraction": 0.2979,
+      "vegetation_fraction": 0.0898,
+      "other_fraction": 0.6123
+    },
+    "enhancement_applied": [],
+    "total_ms": 1267.0
+  },
+  "bicycle_signal.jpg": {
+    "counts": {
+      "traffic light": 2
+    },
+    "redactions": {},
+    "redacted_area_fraction": 0.0,
+    "signs": [],
+    "composition": {
+      "sky_fraction": 0.1995,
+      "vegetation_fraction": 0.0999,
+      "other_fraction": 0.7006
+    },
+    "enhancement_applied": [],
+    "total_ms": 3184.89
+  },
+  "rural_road_truck.jpg": {
+    "counts": {
+      "car": 2,
+      "truck": 1
+    },
+    "redactions": {
+      "plate_band": 3
+    },
+    "redacted_area_fraction": 0.009,
+    "signs": [],
+    "composition": {
+      "sky_fraction": 0.1331,
+      "vegetation_fraction": 0.1202,
+      "other_fraction": 0.7467
+    },
+    "enhancement_applied": [],
+    "total_ms": 1233.37
+  },
+  "signal_and_sign.jpg": {
+    "counts": {
+      "traffic light": 2
+    },
+    "redactions": {},
+    "redacted_area_fraction": 0.0,
+    "signs": [
+      "ITSILANO",
+      "BEACH"
+    ],
+    "composition": {
+      "sky_fraction": 0.0123,
+      "vegetation_fraction": 0.1608,
+      "other_fraction": 0.8269
+    },
+    "enhancement_applied": [],
+    "total_ms": 2012.01
+  },
+  "street_sign_hillside.jpg": {
+    "counts": {
+      "traffic light": 2
+    },
+    "redactions": {
+      "face": 2
+    },
+    "redacted_area_fraction": 0.0017,
+    "signs": [
+      "Laguna Ave"
+    ],
+    "composition": {
+      "sky_fraction": 0.1314,
+      "vegetation_fraction": 0.0215,
+      "other_fraction": 0.8472
+    },
+    "enhancement_applied": [],
+    "total_ms": 1580.0
+  }
+}

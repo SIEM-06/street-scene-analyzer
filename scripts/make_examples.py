@@ -110,13 +110,14 @@ def main() -> None:
 
     # 3. enhancement on a deliberately damaged sample (the damage is synthetic and known)
     reference = cv2.imread(str(args.samples / "rural_road_truck.jpg"))
-    dark = ((reference / 255.0) ** 2.2 * 255 * 0.9).astype(np.uint8)
-    restored, info = conditional_enhance(dark, PipelineConfig().enhance)
+    transmission = np.linspace(0.35, 0.60, reference.shape[0], dtype=np.float32)[:, None, None]
+    veil = np.array([228.0, 230.0, 232.0]) * (1.0 - transmission)
+    hazy = np.clip(reference * transmission + veil, 0, 255).astype(np.uint8)
+    restored, info = conditional_enhance(hazy, PipelineConfig().enhance)
+    applied = ", ".join(info["applied"]) or "nothing applied"
     cv2.imwrite(
-        str(figures / "enhance_low_light.jpg"),
-        side_by_side(
-            dark, restored, ("synthetically darkened", "after " + ", ".join(info["applied"]))
-        ),
+        str(figures / "enhance_haze.jpg"),
+        side_by_side(hazy, restored, ("synthetic haze added", f"after: {applied}")),
     )
 
     # 4. three rendered signs, one per difficulty level

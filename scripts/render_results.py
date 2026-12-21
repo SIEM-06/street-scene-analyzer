@@ -118,7 +118,7 @@ def render(reports: Path) -> str:
          "composition_eval.json"),
         ("… against SegFormer on real photos", "agreement", "**pending**",
          "Hugging Face blocked; `notebooks/colab_segformer_composition.ipynb`", "not yet"),
-        ("**Latency**, full pipeline, 4 CPU cores", "mean / p95 per image",
+        ("**Latency**, full pipeline, CPU only (run pinned to 2 cores)", "mean / p95 per image",
          f"{stages['total']['mean_ms'] / 1000:.2f} s / {stages['total']['p95_ms'] / 1000:.2f} s "
          f"(OCR {stages['ocr']['mean_ms'] / 1000:.2f} s, anonymise {stages['anonymise']['mean_ms'] / 1000:.2f} s)",
          f"{latency['images']} sample photos x {latency['repeat']}, {latency['mean_megapixels']:.2f} MP",
