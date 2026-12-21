@@ -367,9 +367,9 @@ def build() -> Path:
         "signs": [sign["text"] for sign in card["signs"]],
         "timings_ms": {"total": card["timings_ms"]["total"]},
     }  # fmt: skip
-    d.panel(s, 8.3, 1.8, 4.6, 4.6)
-    d.text(s, json.dumps(excerpt, indent=1, ensure_ascii=False).split("\n"), 8.45, 1.9, 4.3, 4.4,
-           size=11, font="Liberation Mono")  # fmt: skip
+    d.panel(s, 8.3, 1.8, 4.6, 5.05)
+    d.text(s, json.dumps(excerpt, indent=1, ensure_ascii=False).split("\n"), 8.45, 1.9, 4.3, 4.85,
+           size=9.5, font="Liberation Mono")  # fmt: skip
     stages_ms = latency["stages"]
     d.text(
         s,
@@ -396,7 +396,9 @@ def build() -> Path:
     ]  # fmt: skip
     d.table(s, rows, 0.6, 1.85, 12.3, [3.4, 4.6, 4.3], size=15, row_h=0.82)
     d.text(
-        s, "Each of these was measured before it was dropped. The numbers are in reports/.",
+        s,
+        "The last two were measured here (numbers in reports/). The first two are lessons "
+        "from the course version.",
         0.6, 6.2, 12.3, 0.5, size=16, colour=MUTED,
     )  # fmt: skip
 

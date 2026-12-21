@@ -113,14 +113,14 @@ flowchart TD
 | `street_scene/metrics.py` | PSNR, SSIM, CER, word accuracy, coverage |
 | `street_scene/synth.py` | rendered signs and drawn scenes with ground truth |
 | `street_scene/cli.py`, `api.py` | Typer CLI and FastAPI service |
-| `scripts/` | model/data download and the five evaluation scripts |
+| `scripts/` | model/data download and the evaluation scripts |
 
 ## Experiments that did not earn a place
 
 Two modules of the original course project are deliberately absent.
 
 - **Landmark recognition by local features** (SIFT/ORB/AKAZE matching with RANSAC). In the
-  course version it recognised none of the six test landmarks: viewpoint, scale and
+  course version it did not recognise the test landmarks: viewpoint, scale and
   lighting changes between a reference photo and a street-level photo are larger than
   hand-crafted descriptors tolerate, and every new landmark needs its own reference set. A
   working version would need a learned retrieval model and a curated gallery, which is a
