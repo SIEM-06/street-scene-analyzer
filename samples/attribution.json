@@ -1,0 +1,62 @@
+[
+  {
+    "file": "samples/street_sign_hillside.jpg",
+    "open_images_id": "2e969144f13eb1dc",
+    "title": "Laguna",
+    "author": "Tyler-Adams",
+    "author_url": "https://www.flickr.com/people/tye554/",
+    "source": "https://www.flickr.com/photos/tye554/5608333084",
+    "licence": "https://creativecommons.org/licenses/by/2.0/",
+    "sha256": "878d7a85ec34ca21d769f1b284db17abc3b98a682c6a8892483104233e8039e4"
+  },
+  {
+    "file": "samples/avenue_traffic.jpg",
+    "open_images_id": "6163afc061ffa0f8",
+    "title": "100_0220r",
+    "author": "Daniel Oines",
+    "author_url": "https://www.flickr.com/people/dno1967b/",
+    "source": "https://www.flickr.com/photos/dno1967b/20685438985",
+    "licence": "https://creativecommons.org/licenses/by/2.0/",
+    "sha256": "411947866ddeb2cb3dd0c502784c137f53ee6e9e72b1601788f3fe7bad74db87"
+  },
+  {
+    "file": "samples/rural_road_truck.jpg",
+    "open_images_id": "69e8dc2d99fe5bc1",
+    "title": "Fire trucks racing South on Kanan road.",
+    "author": "IvyMike",
+    "author_url": "https://www.flickr.com/people/ivymike/",
+    "source": "https://www.flickr.com/photos/ivymike/48421176",
+    "licence": "https://creativecommons.org/licenses/by/2.0/",
+    "sha256": "e17f309550a19bd29c96612f5f6b4c12c82168612c0f409e969ecf75365e9737"
+  },
+  {
+    "file": "samples/signal_and_sign.jpg",
+    "open_images_id": "71c3eb3687efa946",
+    "title": "IMG_0548",
+    "author": "JamesZ_Flickr",
+    "author_url": "https://www.flickr.com/people/jamesz_flickr/",
+    "source": "https://www.flickr.com/photos/jamesz_flickr/4341215320",
+    "licence": "https://creativecommons.org/licenses/by/2.0/",
+    "sha256": "1551c423a0f16ffcf319c4faae868532152608927ca4d01ae3dc310419acbd2b"
+  },
+  {
+    "file": "samples/bicycle_signal.jpg",
+    "open_images_id": "644395d01b541528",
+    "title": "IMG_3301",
+    "author": "pravin.premkumar",
+    "author_url": "https://www.flickr.com/people/pravin8/",
+    "source": "https://www.flickr.com/photos/pravin8/5026521433",
+    "licence": "https://creativecommons.org/licenses/by/2.0/",
+    "sha256": "40ccf65b1b5789bbad164c2b8bd1606787f9b08772e734cd2c6394bfb0f6dd05"
+  },
+  {
+    "file": "samples/snow_plough_fog.jpg",
+    "open_images_id": "661a10686c2151f3",
+    "title": "finishing touches",
+    "author": "jim simonson",
+    "author_url": "https://www.flickr.com/people/rocketjim54/",
+    "source": "https://www.flickr.com/photos/rocketjim54/72196561",
+    "licence": "https://creativecommons.org/licenses/by/2.0/",
+    "sha256": "5ca8116939c39ee570e4375a3da4b6480b447169beeb06d198a8c20553a711ed"
+  }
+]
