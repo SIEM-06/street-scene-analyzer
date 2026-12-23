@@ -135,75 +135,78 @@
           "ssim": 1.0
         },
         "conditional": {
-          "psnr": 83.55,
-          "ssim": 0.9556
+          "psnr": 75.31,
+          "ssim": 0.9622
         },
         "always": {
-          "psnr": 15.83,
-          "ssim": 0.7476
+          "psnr": 16.47,
+          "ssim": 0.7794
         },
         "operations_fired": {
-          "gamma": 5,
+          "denoise": 6,
+          "gamma": 3,
           "white_balance": 4
         },
-        "images_left_untouched": 32,
-        "expected_decision_rate": 0.8
+        "images_left_untouched": 27,
+        "expected_decision_rate": 0.675
       },
       "low_light": {
         "none": {
-          "psnr": 13.49,
-          "ssim": 0.53
+          "psnr": 12.7,
+          "ssim": 0.5718
         },
         "conditional": {
-          "psnr": 20.02,
-          "ssim": 0.7653
+          "psnr": 21.06,
+          "ssim": 0.8356
         },
         "always": {
-          "psnr": 18.24,
-          "ssim": 0.7752
+          "psnr": 18.5,
+          "ssim": 0.7957
         },
         "operations_fired": {
-          "gamma": 24,
-          "white_balance": 12
+          "denoise": 2,
+          "gamma": 27,
+          "white_balance": 10
         },
-        "images_left_untouched": 13,
-        "expected_decision_rate": 0.6
+        "images_left_untouched": 9,
+        "expected_decision_rate": 0.675
       },
       "haze": {
         "none": {
-          "psnr": 10.89,
-          "ssim": 0.6538
+          "psnr": 11.29,
+          "ssim": 0.6884
         },
         "conditional": {
-          "psnr": 21.25,
-          "ssim": 0.9001
+          "psnr": 21.58,
+          "ssim": 0.9128
         },
         "always": {
-          "psnr": 16.76,
-          "ssim": 0.742
+          "psnr": 17.65,
+          "ssim": 0.7711
         },
         "operations_fired": {
-          "dehaze": 40
+          "dehaze": 40,
+          "denoise": 2
         },
         "images_left_untouched": 0,
         "expected_decision_rate": 1.0
       },
       "noise": {
         "none": {
-          "psnr": 25.08,
-          "ssim": 0.7068
+          "psnr": 24.9,
+          "ssim": 0.7309
         },
         "conditional": {
-          "psnr": 26.01,
-          "ssim": 0.7823
+          "psnr": 26.28,
+          "ssim": 0.7958
         },
         "always": {
-          "psnr": 14.46,
-          "ssim": 0.5954
+          "psnr": 15.41,
+          "ssim": 0.6511
         },
         "operations_fired": {
           "denoise": 40,
-          "gamma": 5,
+          "gamma": 3,
           "white_balance": 4
         },
         "images_left_untouched": 0,
@@ -211,44 +214,46 @@
       },
       "low_contrast": {
         "none": {
-          "psnr": 16.01,
-          "ssim": 0.7185
+          "psnr": 16.37,
+          "ssim": 0.7295
         },
         "conditional": {
-          "psnr": 14.66,
-          "ssim": 0.8049
+          "psnr": 15.14,
+          "ssim": 0.8283
         },
         "always": {
-          "psnr": 16.2,
-          "ssim": 0.7548
+          "psnr": 17.38,
+          "ssim": 0.7873
         },
         "operations_fired": {
-          "clahe": 6,
-          "dehaze": 36,
-          "gamma": 17
+          "clahe": 2,
+          "dehaze": 39,
+          "denoise": 1,
+          "gamma": 13
         },
         "images_left_untouched": 0,
         "expected_decision_rate": 1.0
       },
       "colour_cast": {
         "none": {
-          "psnr": 21.55,
-          "ssim": 0.9964
+          "psnr": 21.16,
+          "ssim": 0.9969
         },
         "conditional": {
-          "psnr": 22.97,
-          "ssim": 0.9359
+          "psnr": 23.65,
+          "ssim": 0.9587
         },
         "always": {
-          "psnr": 16.01,
-          "ssim": 0.7558
+          "psnr": 16.61,
+          "ssim": 0.786
         },
         "operations_fired": {
-          "gamma": 8,
-          "white_balance": 36
+          "denoise": 5,
+          "gamma": 3,
+          "white_balance": 33
         },
-        "images_left_untouched": 3,
-        "expected_decision_rate": 0.9
+        "images_left_untouched": 6,
+        "expected_decision_rate": 0.825
       }
     }
   },
@@ -261,77 +266,79 @@
           "ssim": 1.0
         },
         "conditional": {
-          "psnr": 83.88,
-          "ssim": 0.9765
+          "psnr": 79.73,
+          "ssim": 0.95
         },
         "always": {
-          "psnr": 15.82,
-          "ssim": 0.7718
+          "psnr": 15.31,
+          "ssim": 0.7433
         },
         "operations_fired": {
           "denoise": 3,
-          "gamma": 2,
+          "gamma": 5,
           "white_balance": 7
         },
-        "images_left_untouched": 32,
-        "expected_decision_rate": 0.8
+        "images_left_untouched": 30,
+        "expected_decision_rate": 0.75
       },
       "low_light": {
         "none": {
-          "psnr": 12.79,
-          "ssim": 0.5632
+          "psnr": 13.51,
+          "ssim": 0.5403
         },
         "conditional": {
-          "psnr": 20.23,
-          "ssim": 0.8237
+          "psnr": 18.35,
+          "ssim": 0.7472
         },
         "always": {
-          "psnr": 17.73,
-          "ssim": 0.7862
+          "psnr": 17.45,
+          "ssim": 0.7671
         },
         "operations_fired": {
-          "denoise": 1,
-          "gamma": 25,
-          "white_balance": 10
+          "denoise": 2,
+          "gamma": 21,
+          "white_balance": 13
         },
-        "images_left_untouched": 12,
-        "expected_decision_rate": 0.625
+        "images_left_untouched": 17,
+        "expected_decision_rate": 0.525
       },
       "haze": {
         "none": {
-          "psnr": 11.32,
-          "ssim": 0.6977
+          "psnr": 11.05,
+          "ssim": 0.6647
         },
         "conditional": {
-          "psnr": 21.3,
-          "ssim": 0.9261
+          "psnr": 20.91,
+          "ssim": 0.9012
         },
         "always": {
-          "psnr": 17.31,
-          "ssim": 0.7679
+          "psnr": 16.55,
+          "ssim": 0.7449
         },
         "operations_fired": {
-          "dehaze": 40
+          "dehaze": 40,
+          "denoise": 1,
+          "gamma": 1
         },
         "images_left_untouched": 0,
         "expected_decision_rate": 1.0
       },
       "noise": {
         "none": {
-          "psnr": 24.89,
-          "ssim": 0.7139
+          "psnr": 25.05,
+          "ssim": 0.7243
         },
         "conditional": {
-          "psnr": 26.66,
-          "ssim": 0.8159
+          "psnr": 25.67,
+          "ssim": 0.7795
         },
         "always": {
-          "psnr": 14.97,
-          "ssim": 0.6397
+          "psnr": 14.18,
+          "ssim": 0.601
         },
         "operations_fired": {
           "denoise": 40,
-          "gamma": 2,
+          "gamma": 5,
           "white_balance": 7
         },
         "images_left_untouched": 0,
@@ -339,45 +346,45 @@
       },
       "low_contrast": {
         "none": {
-          "psnr": 16.33,
-          "ssim": 0.7432
+          "psnr": 15.7,
+          "ssim": 0.7226
         },
         "conditional": {
-          "psnr": 14.84,
-          "ssim": 0.8511
+          "psnr": 14.29,
+          "ssim": 0.8158
         },
         "always": {
-          "psnr": 16.65,
-          "ssim": 0.7812
+          "psnr": 15.76,
+          "ssim": 0.757
         },
         "operations_fired": {
-          "clahe": 3,
-          "dehaze": 38,
-          "gamma": 11
+          "clahe": 6,
+          "dehaze": 35,
+          "gamma": 16
         },
         "images_left_untouched": 0,
         "expected_decision_rate": 1.0
       },
       "colour_cast": {
         "none": {
-          "psnr": 21.0,
-          "ssim": 0.997
+          "psnr": 21.33,
+          "ssim": 0.9965
         },
         "conditional": {
-          "psnr": 24.54,
-          "ssim": 0.9689
+          "psnr": 23.0,
+          "ssim": 0.9361
         },
         "always": {
-          "psnr": 16.0,
-          "ssim": 0.7784
+          "psnr": 15.63,
+          "ssim": 0.7538
         },
         "operations_fired": {
           "denoise": 3,
-          "gamma": 2,
-          "white_balance": 34
+          "gamma": 6,
+          "white_balance": 37
         },
-        "images_left_untouched": 5,
-        "expected_decision_rate": 0.85
+        "images_left_untouched": 3,
+        "expected_decision_rate": 0.925
       }
     }
   }

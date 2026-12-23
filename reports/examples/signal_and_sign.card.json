@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.0",
-  "tool": "street-scene-analyzer 0.1.0",
+  "schema_version": "1.1",
+  "tool": "street-scene-analyzer 0.2.0",
   "source": "signal_and_sign.jpg",
   "image": {
     "width": 1024,
@@ -27,25 +27,31 @@
   "counts": {
     "traffic light": 2
   },
+  "count_ranges": {
+    "traffic light": [
+      1,
+      3
+    ]
+  },
   "objects": [
     {
       "label": "traffic light",
-      "score": 0.884,
+      "score": 0.874,
       "box": [
-        108,
-        7,
-        302,
-        325
+        109,
+        2,
+        311,
+        317
       ]
     },
     {
       "label": "traffic light",
-      "score": 0.562,
+      "score": 0.821,
       "box": [
-        276,
-        534,
-        575,
-        676
+        278,
+        532,
+        578,
+        679
       ]
     }
   ],
@@ -78,13 +84,13 @@
     }
   ],
   "timings_ms": {
-    "enhance": 59.13,
-    "anonymise": 307.68,
-    "count": 0.04,
-    "compose": 5.61,
-    "ocr": 1638.72,
-    "card": 0.83,
-    "total": 2012.01
+    "enhance": 97.91,
+    "anonymise": 1384.32,
+    "count": 0.67,
+    "compose": 15.25,
+    "ocr": 3000.01,
+    "card": 1.31,
+    "total": 4499.47
   },
   "warnings": []
 }

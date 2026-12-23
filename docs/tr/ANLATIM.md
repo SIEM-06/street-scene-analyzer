@@ -10,6 +10,7 @@ Buradaki bütün sayılar `reports/` klasöründeki dosyalardan alındı. Ezberl
 sisteme girince ilk iş yüzler ve plakalar bulanıklaştırılıyor. Ondan sonra araç sayıyor,
 gökyüzü ve yeşil alan oranını tahmin ediyor, tabelaları okuyor. Çıktı, bulanıklaştırılmış
 bir görüntü ve bir JSON 'sahne kartı'. Komut satırından da, web servisi olarak da çalışıyor.
+Her sayının yanında 'gerçekte şu aralıkta' bilgisi de var.
 Yüzlerin yüzde 92,5'ini kapatıyor; bunu bir hukuki garanti olarak değil, en iyi çaba olarak
 sunuyorum ve nerede zayıf olduğunu da ölçtüm."
 
@@ -26,9 +27,12 @@ Anonimleştirme yüz dedektörünü bilerek düşük eşikle çalıştırıyor, 
 yanlışlıkla bulanıklaştırmak, bir yüzü kaçırmaktan daha ucuz. Yüzü bulunamayan insanın baş
 bölgesini, her aracın da alt kısmını kapatıyor.
 
-Ölçtüğüm sonuçlar: Open Images'taki 816 yüzün yüzde 92,5'i, katı modda yüzde 95,7'si
-kapanıyor. Plakaların yüzde 95,2'si kapanıyor ama bunu aracın alt yarısını komple
-bulanıklaştırarak yapıyorum, yani kaba bir yöntem. Sayma zayıf: tam isabet yüzde 36. Türkçe
+Ölçtüğüm sonuçlar: Open Images'taki 816 yüzün yüzde 92,5'i, katı modda yüzde 96,6'si
+kapanıyor. Plakaların yüzde 96,8'si kapanıyor ama bunu aracın alt yarısını komple
+bulanıklaştırarak yapıyorum, yani kaba bir yöntem. Saymada ilk sürüm
+kalabalıkta zorlanıyordu: on ve üstü kişide ortalama 2,7 kişi şaşıyordu. Daha büyük bir dedektöre
+geçip her sınıfa ayrı eşik seçince 2,2'ye indi. Tam sayı hâlâ zor, o yüzden kart artık '7 kişi,
+muhtemelen 6 ile 11 arası' diyor; bu aralıklar test fotoğraflarının yüzde 86'sında doğru çıktı. Türkçe
 tabela okumada karakter hata oranı 0,114, ama bu çizdirdiğim sentetik tabelalarda.
 
 Lisans konusuna dikkat ettim: depo MIT, o yüzden AGPL lisanslı YOLO kullanmadım; YOLOX,
@@ -53,21 +57,24 @@ diske yazmayı reddediyor. Web servisinde yüklenen dosya sadece bellekte işlen
 eşiğinde yüzlerin sadece yüzde 52'sini kapatıyordu. Eşiği 0,3'e indirdim, görüntüyü
 örtüşen karolara bölüp her karoda tekrar aradım ve yüzü bulunamayan insanlar için baş
 bandı ekledim: yüzde 92,5'e çıktı. Katı modda yüzü emin olmayan insanın tamamı
-kapatılıyor: yüzde 95,7, ama görüntünün yüzde 27'si bulanıyor. Plaka için klasik görüntü
+kapatılıyor: yüzde 96,6, ama görüntünün yüzde 28'i bulanıyor. Plaka için klasik görüntü
 işlemeyle bir plaka bulucu yazdım, sadece yüzde 34 kapattı. Onu varsayılandan çıkardım ve
 aracın alt bandını kapatan kaba ama güvenilir yönteme geçtim."
 
-**4. Analiz kısmı (1 dk).** "Saymayı YOLOX-s ile yapıyorum; kutuları anonimleştirme
-aşamasında zaten bulduğum için dedektör tek kez çalışıyor. Eşiği verinin bir yarısında
-seçtim, sonucu diğer yarısında raporladım: tam isabet yüzde 36, artı eksi bir içinde yüzde
-77. Kalabalıkta çöküyor. Sahne bileşimi için izinli lisanslı bir segmentasyon modeli
+**4. Analiz kısmı (1 dk).** "Saymayı YOLOX-l ile yapıyorum; kutuları anonimleştirme
+aşamasında zaten bulduğum için dedektör tek kez çalışıyor. Her sınıfın eşiğini verinin bir
+yarısında seçtim, sonucu diğer yarıdaki 476 fotoğrafta raporladım: tam isabet yüzde 47, artı eksi bir
+içinde yüzde 83. Aynı fotoğraflarda ilk sürüm yüzde 41 idi. Asıl yenilik aralık: 'dedektör 7 kişi
+dediğinde gerçekte kaç kişi vardı' sorusunu 476 fotoğrafta sayıp 10 fotoğrafın 8'ini kapsayan aralığı
+çıkardım, sonra hiç görmediği yarıda denedim: yüzde 86 tuttu. Kalabalığa yakınlaşıp parça parça
+saymayı da denedim; beş kat işe karşılık hata 0,80'den 0,79'a indi, bıraktım. Sahne bileşimi için izinli lisanslı bir segmentasyon modeli
 bulamadım, bu yüzden renk ve konuma dayalı bir sezgisel yöntem yazdım ve her çıktıda
 'bu segmentasyon değil' diye etiketledim. Tabela okumada Tesseract'ın Türkçe modelini
 kullanıyorum; sadece İngilizce modelle Türkçe harflerin yüzde sıfırı doğru çıkıyor, Türkçe
 modelle yüzde 86'sı."
 
 **5. Dürüstlük ve sonraki adım (1 dk).** "En zayıf yerleri biliyorum: 24 pikselden küçük
-yüzlerde kapama yüzde 77 ve elimde sadece 44 örnek var. OCR sayıları gerçek fotoğraftan
+yüzlerde kapama yüzde 82 ve elimde sadece 44 örnek var. OCR sayıları gerçek fotoğraftan
 değil. Dersteki iki modülü bilerek çıkardım: yerel öznitelik eşleştirmeyle yapı tanıma
 işe yaramadı, mevsim değiştiren GAN ise ölçüm değil resim üretiyordu. Sıradaki işler:
 WIDER FACE üzerinde küçük yüz testi, eğitilmiş bir plaka dedektörü ve gerçek Türkçe tabela
@@ -77,18 +84,18 @@ fotoğraflarıyla OCR testi."
 
 | Parça | Ne yapıyor | Neden böyle |
 |---|---|---|
-| `stages/enhance.py`, `enhance_ops.py` | Fotoğrafı ölçer (parlaklık, kontrast, sis, gürültü, renk kayması) ve sadece bozuk olanı düzeltir | Her fotoğrafa bütün filtreleri uygulamak iyi fotoğrafı bozuyor: temiz fotoğrafta SSIM 0,77'ye düşüyor. Koşullu sürüm 40 temiz fotoğrafın 32'sine hiç dokunmadı |
+| `stages/enhance.py`, `enhance_ops.py` | Fotoğrafı ölçer (parlaklık, kontrast, sis, gürültü, renk kayması) ve sadece bozuk olanı düzeltir | Her fotoğrafa bütün filtreleri uygulamak iyi fotoğrafı bozuyor: temiz fotoğrafta SSIM 0,74'ye düşüyor. Koşullu sürüm 40 temiz fotoğrafın 30'una hiç dokunmadı |
 | `stages/anonymise.py`, `redact.py` | Yüz, baş bandı, katı modda bütün insan, araçların alt bandı | Önce gizlilik. Karanlık fotoğrafta yüz bulunamaz, o yüzden iyileştirme bundan önce gelir |
 | `detectors/yunet.py` | Yüz dedektörü; tam görüntü + örtüşen karolar | Küçük yüzler tam görüntüde kaybolur, karoda büyür |
 | `detectors/yolox.py` | İnsan, araç, trafik ışığı vb. kutuları | Apache-2.0 lisanslı; Ultralytics YOLO AGPL olduğu için kullanılmadı |
-| `stages/count.py` | Sınıf başına nesne sayısı | Anonimleştirmede bulunan kutuları yeniden kullanır, dedektör bir kez çalışır |
+| `stages/count.py`, `count_ranges.py` | Sınıf başına nesne sayısı ve gerçek sayının muhtemel aralığı | Anonimleştirmede bulunan kutuları yeniden kullanır, dedektör bir kez çalışır. Tek sayı yanıltıcı olabilir; aralık ne kadar şaşabileceğini söyler |
 | `compose_heuristic.py` | Gökyüzü ve bitki örtüsü oranı | Segmentasyon değil, renk kuralı. Açıkça etiketli |
 | `ocr_engine.py`, `textnorm.py` | Tabela metni, Türkçe büyük/küçük harf kuralları | Araç kutularının içindeki metin atılır, böylece plaka metni karta giremez |
 | `stages/card.py` | JSON sahne kartı + kutuları çizilmiş görüntü | Kartta piksel ya da yüz kesiti yok, sadece kutu, sayı, metin |
 | `cli.py` | `street-scene analyze / anonymize / benchmark` | Toplu çalıştırma ve aşama başına süre |
-| `api.py`, `app/` | FastAPI: `/health`, `/analyze`, yükleme sayfası | Görüntü ham gövde olarak alınır; çok parçalı (multipart) yükleme diske geçici dosya yazabildiği için kabul edilmez |
+| `api.py`, `app/` | FastAPI: `/health`, `/analyze`, `/samples` ve web sayfası (sayılar yol tabelası gibi görünür, tıklayınca nesneler fotoğrafta işaretlenir) | Görüntü ham gövde olarak alınır; çok parçalı (multipart) yükleme diske geçici dosya yazabildiği için kabul edilmez |
 | `synth.py` | Çizilmiş sokak sahneleri ve tabelalar | Testlerde gerçek insan fotoğrafı kullanmamak için; "yüz" yerine rastgele dokulu kareler var |
-| `tests/` | 136 test | Model dosyası ve internet olmadan çalışır; sahte dedektörler doğru cevabı döndürür |
+| `tests/` | 143 test | Model dosyası ve internet olmadan çalışır; sahte dedektörler doğru cevabı döndürür |
 
 Küçük örnek: sahnede sırtı dönük bir yaya var. Yüz dedektörü hiçbir şey bulmaz. YOLOX
 "insan" kutusu verir. Kutunun üst yarısında yüz olmadığı için kutunun üst yüzde 22'si
@@ -151,15 +158,16 @@ kodun her parçasının ne yaptığını anlatabilirim. İsterseniz birlikte bir
 üzerinden geçelim."
 
 **2. En zayıf yanı ne?**
-"Üç tane var. Küçük yüzler: 24 pikselin altında kapama yüzde 77 ve sadece 44 örnekle
+"Üç tane var. Küçük yüzler: 24 pikselin altında kapama yüzde 82 ve sadece 44 örnekle
 ölçüldü. Plaka: gerçek bir plaka dedektörü yok, aracın alt kısmını komple kapatıyorum.
-Sayma: tam isabet yüzde 36, kalabalıkta işe yaramıyor."
+Sayma: on ve üstü
+kişide tam sayıyı ancak yüzde 17 tutturuyorum; o yüzden aralık veriyorum."
 
 **3. Gerçek ortamda neyi değiştirirdin?**
 "Önce kendi çektiğim ve izinleri uygun Türkiye sokak fotoğraflarıyla bir test seti
 kurardım. Plaka için izinli lisanslı, eğitilmiş bir dedektör koyardım. Bulanıklaştırmadan
 sonra insan onayı adımı eklerdim. Servise kimlik doğrulama, hız sınırı ve log politikası
-gerekir. Tesseract yerine daha hızlı bir OCR denerdim, çünkü sürenin dörtte üçü orada."
+gerekir. Tesseract yerine daha hızlı bir OCR denerdim, çünkü sürenin yaklaşık yüzde 70'i orada."
 
 **4. Neden YOLOv8 ya da YOLO11 kullanmadın?**
 "Ultralytics'in lisansı AGPL-3.0. Onu kullansam depoyu da AGPL yapmam gerekirdi. YOLOX
@@ -213,13 +221,16 @@ kayboluyor. Düzgün yapmak için öğrenilmiş bir model ve referans galerisi g
 bir proje. GAN ise mevsim değiştiriyordu: ölçülebilir bir bilgi üretmiyor ve güven üzerine
 kurulu bir araçta uydurma piksel istemedim."
 
-**14. Saymada yüzde 36 çok düşük değil mi?**
-"Düşük. Tam isabet sert bir ölçü; artı eksi bir içinde yüzde 77. Bir ila üç kişi varsa
-yüzde 69 tam isabet, on ve üstünde sıfır. Kalabalık için kutu saymak yanlış araç, yoğunluk
-tahmini gerekir. Sonucu olduğu gibi yazdım."
+**14. Saymada yüzde 47 tam isabet düşük değil mi?**
+"Tam isabet sert bir ölçü; artı eksi bir içinde yüzde 83. Bir ila üç kişi varsa yüzde 68 tam
+isabet, on ve üstünde yüzde 17. İnsanlar birbirini kapattığı için kutu saymanın sınırı bu. Ben de tek
+sayıyı kesinmiş gibi göstermeyi bıraktım: kart, gerçek sayının muhtemel aralığını da yazıyor ve
+bu aralık görülmemiş fotoğrafların yüzde 86'sında tuttu. Dört ila dokuz kişide yüzde 77, hedefin biraz
+altında. Tam sayı şartsa yoğunluk tahmini modeli gerekir."
 
 **15. Hız nasıl?**
-"0,66 megapiksellik görüntüde ortalama 1,94 saniye, bunun 1,45 saniyesi OCR. Ölçüm iki
+"0,66 megapiksellik görüntüde ortalama 3,50 saniye, bunun 2,45 saniyesi OCR. Küçük
+dedektörle (`--fast`) 2,89 saniye. Ölçüm iki
 çekirdeğe sabitlenmiş CPU'da yapıldı, GPU yok."
 
 ## Canlı demo adımları
@@ -242,10 +253,11 @@ street-scene models
 3. **Katı mod.** `street-scene anonymize samples --strict --out out_strict`
    Söyle: "Yüzünden emin olmadığı insanın tamamını kapatıyor."
 4. **Web servisi.** `make serve`, tarayıcıda `http://127.0.0.1:8000`
-   Kendi çektiğin, içinde tanınabilir kimse olmayan bir fotoğraf yükle. Söyle: "Orijinal
+   Örnek fotoğraflardan birine tıkla, sonra mavi '8 cars' tabelasına bas: araçlar sarı çerçeveyle
+   işaretlenir. İstersen içinde tanınabilir kimse olmayan kendi fotoğrafını ekle. Söyle: "Orijinal
    diske yazılmıyor, sayfada sadece bulanık sürüm görünüyor."
 5. **Testler.** `pytest -q`
-   Söyle: "136 test, model ve internet gerekmiyor. Gizlilik testleri burada."
+   Söyle: "143 test, model ve internet gerekmiyor. Gizlilik testleri burada."
 6. **Sonuç tablosu.** README'deki tabloyu göster: "Bu tablo `reports/` içindeki JSON'lardan
    üretiliyor; elle sayı yazarsam test kırılıyor."
 
@@ -255,22 +267,23 @@ Demo sırasında başkasının yüzünün göründüğü bir fotoğraf yükleme.
 
 Gerçek çalıştırmadan gelen sayılar (hepsi `reports/` içinde):
 
-- Yüz kapama yüzde 92,5 (katı yüzde 95,7), 816 yüz, Open Images V7 doğrulama kümesi.
-- Plaka kapama yüzde 95,2 (araç bandı), 412 plaka; klasik plaka bulucu yüzde 33,7.
-- Sayma: tam isabet yüzde 36,3, artı eksi bir yüzde 76,5, MAE 1,10; 150 COCO fotoğrafı.
-- İyileştirme: siste SSIM 0,698'den 0,926'ya; 40 COCO fotoğrafı, sentetik bozulma.
+- Yüz kapama yüzde 92,5 (katı yüzde 96,6), 816 yüz, Open Images V7 doğrulama kümesi.
+- Plaka kapama yüzde 96,8 (araç bandı), 412 plaka; klasik plaka bulucu yüzde 30,8.
+- Sayma: tam isabet yüzde 47,3, artı eksi bir yüzde 82,5, MAE 0,87; 476 COCO fotoğrafı.
+- Sayım aralığı: 941 aralığın yüzde 86,3'ü gerçek sayıyı içerdi (hedef yüzde 80).
+- İyileştirme: siste SSIM 0,665'den 0,901'e; 40 COCO fotoğrafı, sentetik bozulma.
 - OCR: CER 0,114, kelime doğruluğu yüzde 86,2, Türkçe harf doğruluğu yüzde 86,3; 300
   **çizilmiş** tabela.
 - Sahne bileşimi: gökyüzü hatası yüzde 1,6, yeşil hatası yüzde 2,7; 200 **çizilmiş** sahne.
-- Süre: ortalama 1,94 saniye, iki çekirdek.
-- 136 test geçiyor, ruff temiz.
+- Süre: ortalama 3,50 saniye, iki çekirdek.
+- 143 test geçiyor, ruff temiz.
+
+Docker imajı ve testler GitHub Actions'ta her gönderimde çalışıyor.
 
 Henüz doğrulanmayanlar:
 
 - WIDER FACE üzerinde küçük yüz testi (Colab defteri hazır, çalıştırılmadı).
 - Sahne bileşiminin SegFormer ile karşılaştırması (Colab defteri hazır, çalıştırılmadı).
-- Dockerfile yazıldı ama derlenmedi; ortamda Docker servisi yoktu.
-- GitHub Actions iş akışı GitHub'da henüz çalışmadı.
 - Türkiye sokak fotoğraflarında, gece çekimlerinde ve gerçek Türkçe tabela fotoğraflarında
   hiçbir ölçüm yapılmadı.
 - "Ders projesinde yapı tanıma çalışmadı" bilgisi senin ders deneyimine dayanıyor; bu

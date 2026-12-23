@@ -195,7 +195,7 @@ def build() -> Path:
     stages = [
         ("1 enhance", "only when a\ndiagnostic fires", False),
         ("2 anonymise", "faces, heads,\nplate band", True),
-        ("3 count", "YOLOX-s boxes\nper class", False),
+        ("3 count", "YOLOX-l boxes\n+ likely range", False),
         ("4 compose", "sky / green\nheuristic", False),
         ("5 ocr", "Tesseract\ntur + eng", False),
         ("6 card", "JSON +\nannotated image", False),
@@ -216,7 +216,7 @@ def build() -> Path:
             "Each stage: a class with run(ctx), timed automatically, on/off in YAML.",
             "After stage 2 the context holds redacted pixels only; OCR's temp file is safe.",
             "Object boxes found during stage 2 are reused by stage 3: one detector pass.",
-            "Surfaces: CLI (analyze / anonymize / benchmark), FastAPI /analyze, upload page.",
+            "Surfaces: CLI (analyze / anonymize / benchmark), FastAPI, a page with sample photos.",
         ],
         0.6, 4.15, 12.2, 2.6, size=18,
     )  # fmt: skip
@@ -224,7 +224,7 @@ def build() -> Path:
     # 4 ------------------------------------------------------------ enhancement
     test = enhance.get("coco_test", enhance["samples"])["by_degradation"]
     s = d.slide("Enhance only what is broken", "Enhancement")
-    d.picture(s, FIGURES / "enhancement.png", 0.5, 1.75, 8.3, 3.3)
+    d.picture(s, FIGURES / "enhancement.png", 0.5, 1.75, 8.3, 4.5)
     held = "held-out COCO photos" if "coco_test" in enhance else "sample photos"
     d.bullets(
         s,
@@ -245,7 +245,7 @@ def build() -> Path:
         s,
         "Controlled synthetic damage, scored against the undamaged photo. "
         "Source: reports/enhancement_eval.json",
-        0.6, 5.25, 8.2, 0.6, size=13, colour=MUTED,
+        0.6, 6.35, 8.2, 0.6, size=13, colour=MUTED,
     )  # fmt: skip
 
     # 5 ---------------------------------------------------------- anonymisation
@@ -275,23 +275,26 @@ def build() -> Path:
     )  # fmt: skip
 
     # 6 --------------------------------------------------------------- counting
-    t = counting["test"]
-    crowd = t["person_by_crowd_size"]
-    s = d.slide("Counting works for a few objects, not for crowds", "Counting")
+    now = counting["detectors"]["accurate"]
+    t, ranges = now["test"], now["ranges_on_test"]["all"]
+    crowd, before = (counting["people_all_photos"][v] for v in ("v0.2", "v0.1"))
+    s = d.slide("A count that says how far off it may be", "Counting")
     d.picture(s, FIGURES / "counting.png", 0.5, 1.75, 8.2, 3.3)
-    d.stat(s, pct(t["overall"]["exact"], 0), "exact count match (test half)", 9.0, 1.8, 3.9, 1.4)
-    d.stat(s, pct(t["overall"]["within1"], 0), "within ±1", 9.0, 3.35, 1.85, 1.4)
-    d.stat(s, f"{t['overall']['mae']:.2f}", "mean abs. error", 11.05, 3.35, 1.85, 1.4)
+    d.stat(s, pct(ranges["hit"], 0), "of ranges hold the true count", 9.0, 1.8, 3.9, 1.4)
+    d.stat(s, pct(t["overall"]["exact"], 0), "exactly right", 9.0, 3.35, 1.85, 1.4)
+    d.stat(s, pct(t["overall"]["within1"], 0), "within ±1", 11.05, 3.35, 1.85, 1.4)
     d.bullets(
         s,
         [
-            f"People, exact match: {pct(crowd['1-3 people']['exact'], 0)} with 1-3 in frame, "
-            f"{pct(crowd['4-9 people']['exact'], 0)} with 4-9, "
-            f"{pct(crowd['10+ people']['exact'], 0)} with 10 or more.",
-            f"Threshold {counting['selected_threshold']} chosen on the dev half, reported on "
-            f"the other {counting['images']['test']} COCO val2017 street images.",
+            f"With 10 or more people in the photo the error fell from "
+            f"{before['10+ people']['mae']:.1f} to {crowd['10+ people']['mae']:.1f} people; the "
+            f"exact number is still rare ({pct(crowd['10+ people']['exact'], 0)}).",
+            f"Thresholds and ranges learned on {counting['images']['dev']} photos, measured on "
+            f"{counting['images']['test']} others (COCO val2017).",
+            "Zooming into crowds was tried on the dev half and dropped: five times the work, "
+            "overall error 0.80 → 0.79.",
         ],
-        0.6, 5.3, 12.3, 1.5, size=16,
+        0.6, 5.2, 12.3, 1.7, size=16,
     )  # fmt: skip
 
     # 7 ------------------------------------------------------------ composition
@@ -362,14 +365,21 @@ def build() -> Path:
         "privacy": {k: card["privacy"][k] for k in ("anonymised", "mode", "redactions",
                                                     "redacted_area_fraction")},
         "counts": card["counts"],
+        "count_ranges": card["count_ranges"],
         "composition": {k: card["composition"][k] for k in ("sky_fraction",
                                                             "vegetation_fraction")},
         "signs": [sign["text"] for sign in card["signs"]],
         "timings_ms": {"total": card["timings_ms"]["total"]},
     }  # fmt: skip
     d.panel(s, 8.3, 1.8, 4.6, 5.05)
-    d.text(s, json.dumps(excerpt, indent=1, ensure_ascii=False).split("\n"), 8.45, 1.9, 4.3, 4.85,
-           size=9.5, font="Liberation Mono")  # fmt: skip
+    lines = []
+    for section, content in excerpt.items():
+        if isinstance(content, dict):
+            lines.append(f"{section}:")
+            lines += [f"  {k}: {json.dumps(v, ensure_ascii=False)}" for k, v in content.items()]
+        else:
+            lines.append(f"{section}: {json.dumps(content, ensure_ascii=False)}")
+    d.text(s, lines, 8.45, 1.9, 4.3, 4.85, size=11.5, font="Liberation Mono")
     stages_ms = latency["stages"]
     d.text(
         s,
@@ -408,7 +418,7 @@ def build() -> Path:
         ["Component", "Licence"],
         ["This repository", "MIT"],
         ["YuNet face detector", "BSD-3-Clause"],
-        ["YOLOX-s", "Apache-2.0"],
+        ["YOLOX-l / YOLOX-s", "Apache-2.0"],
         ["Tesseract + tur/eng data", "Apache-2.0"],
         ["OpenCV / ONNX Runtime", "Apache-2.0 / MIT"],
         ["Not used: Ultralytics YOLO", "AGPL-3.0"],

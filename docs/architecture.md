@@ -10,14 +10,14 @@ flowchart LR
         direction LR
         E["1 enhance<br/>diagnose, then fix<br/>only what is wrong"]
         A["2 anonymise<br/>faces, heads, people (strict),<br/>plate band"]
-        C["3 count<br/>objects per class"]
+        C["3 count<br/>objects per class<br/>+ likely range"]
         S["4 compose<br/>sky / vegetation<br/>heuristic"]
         O["5 ocr<br/>sign text,<br/>Turkish"]
         K["6 card<br/>JSON + annotated image"]
         E --> A --> C --> S --> O --> K
     end
 
-    YOLOX[("YOLOX-s<br/>Apache-2.0")] -. boxes only .-> A
+    YOLOX[("YOLOX-l<br/>Apache-2.0")] -. boxes only .-> A
     YUNET[("YuNet<br/>BSD-3-Clause")] -. boxes only .-> A
     A -. "object boxes<br/>(no pixels)" .-> C
     TESS[("Tesseract tur+eng<br/>Apache-2.0")] -.-> O
@@ -99,6 +99,16 @@ flowchart TD
     V -- "strict / heuristic mode" --> R5["also redact classical<br/>plate candidates"]
 ```
 
+## Counts with a range
+
+A box detector that reports 12 people has usually missed some; one that reports 2 is usually
+right. `scripts/eval_counting.py` compares detected and true counts on the dev half of the
+benchmark and keeps, for every reported count, the band that held the true number in 80% of
+those photos (`src/street_scene/data/count_ranges.json`). The count stage looks the band up.
+It gives none when the threshold was changed, when the class was never measured, or when too
+few photos had such a count. The test half checks the promise: 86.3% of
+941 ranges held the true count.
+
 ## Module map
 
 | Path | Responsibility |
@@ -107,6 +117,7 @@ flowchart TD
 | `street_scene/stages/` | one file per stage plus the registry |
 | `street_scene/detectors/` | YuNet and YOLOX decoding on ONNX Runtime, NMS, tiling |
 | `street_scene/enhance_ops.py` | diagnostics (exposure, contrast, haze, noise, cast) and operations |
+| `street_scene/count_ranges.py` | learning and looking up the likely range of a count |
 | `street_scene/redact.py` | obfuscation, head/vehicle bands, plate candidates |
 | `street_scene/compose_heuristic.py` | sky and vegetation masks |
 | `street_scene/ocr_engine.py`, `textnorm.py` | Tesseract wrapper, plate proposals, Turkish text rules |

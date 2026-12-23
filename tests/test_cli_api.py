@@ -84,7 +84,7 @@ def test_cli_errors(patched_cli, tmp_path, monkeypatch):
     empty = tmp_path / "empty"
     empty.mkdir()
     assert runner.invoke(cli.app, ["analyze", str(empty)]).exit_code == 1
-    assert runner.invoke(cli.app, ["version"]).output.strip() == "0.1.0"
+    assert runner.invoke(cli.app, ["version"]).output.strip() == "0.2.0"
 
 
 def test_cli_reports_missing_models(image_dir, tmp_path, monkeypatch):
@@ -105,7 +105,7 @@ def client(stub_pipeline):
 
 def test_health(client):
     body = client.get("/health").json()
-    assert body["status"] == "ok" and body["version"] == "0.1.0"
+    assert body["status"] == "ok" and body["version"] == "0.2.0"
     assert body["stages"][:2] == ["enhance", "anonymise"]
     assert set(body["models_present"]) == {"face", "objects"}
 
@@ -152,3 +152,24 @@ def test_index_page_is_served(stub_pipeline):
     static = Path(__file__).resolve().parents[1] / "app" / "static"
     page = TestClient(create_app(stub_pipeline(), static_dir=static)).get("/")
     assert page.status_code == 200 and "not a legal anonymisation guarantee" in page.text
+
+
+def test_samples_are_thumbnails_and_run_through_the_same_pipeline(stub_pipeline):
+    from pathlib import Path
+
+    samples = Path(__file__).resolve().parents[1] / "samples"
+    client = TestClient(create_app(stub_pipeline(), samples_dir=samples))
+    items = client.get("/samples").json()
+    assert len(items) == len(list(samples.glob("*.jpg")))
+    thumb = cv2.imdecode(
+        np.frombuffer(base64.b64decode(items[0]["thumbnail_jpeg_base64"]), np.uint8), 1
+    )
+    assert thumb.shape[1] == 168 and "CC BY" in items[0]["credit"]
+    body = client.post(f"/samples/{items[0]['name']}?annotated=false").json()
+    assert body["card"]["privacy"]["anonymised"] is True and "annotated_jpeg_base64" not in body
+    assert client.post("/samples/..%2Fpyproject").status_code == 404
+    assert client.post("/samples/unknown").status_code == 404
+
+
+def test_without_a_samples_folder_the_list_is_empty(client):
+    assert client.get("/samples").json() == []

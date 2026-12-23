@@ -116,6 +116,7 @@ class SceneContext:
     redactions: list[Redaction] = field(default_factory=list)
     enhancement: dict[str, Any] = field(default_factory=dict)
     counts: dict[str, int] = field(default_factory=dict)
+    count_ranges: dict[str, list[int]] = field(default_factory=dict)
     composition: dict[str, Any] = field(default_factory=dict)
     text_lines: list[TextLine] = field(default_factory=list)
     timings_ms: dict[str, float] = field(default_factory=dict)

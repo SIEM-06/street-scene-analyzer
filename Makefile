@@ -10,7 +10,7 @@ help:
 	@echo "make models      download the ONNX models (checksums verified)"
 	@echo "make test        ruff + pytest (no models or network needed)"
 	@echo "make reports     regenerate the reports that need no dataset download"
-	@echo "make data        download the public benchmark subsets into data/ (about 300 MB)"
+	@echo "make data        download the public benchmark subsets into data/ (about 450 MB)"
 	@echo "make benchmarks  regenerate the reports that need data/ (faces, plates, counting)"
 	@echo "make slides      rebuild docs/slides/slides.pptx and slides.pdf"
 	@echo "make serve       start the demo service on http://127.0.0.1:8000"
@@ -24,7 +24,7 @@ install: venv
 	$(BIN)/pip install -e ".[dev]"
 
 models:
-	$(BIN)/python scripts/download_models.py
+	$(BIN)/python scripts/download_models.py --all
 
 data:
 	$(BIN)/python scripts/download_data.py
@@ -46,6 +46,7 @@ reports:
 	$(BIN)/python scripts/eval_composition.py
 	$(BIN)/python scripts/make_examples.py
 	$(BIN)/street-scene benchmark samples --repeat 3 --report reports/latency.json
+	$(BIN)/street-scene benchmark samples --repeat 3 --fast --report reports/latency_fast.json
 	$(BIN)/python scripts/eval_ocr.py
 
 # needs: models + data/

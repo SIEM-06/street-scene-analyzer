@@ -75,10 +75,20 @@ class AnonymiseConfig(_Section):
 
 
 class CountConfig(_Section):
-    score: float = Field(
-        0.25,
-        description="confidence threshold used for the counts (chosen on the dev half of the "
-        "counting benchmark, see reports/counting_eval.json)",
+    score: float = Field(0.25, description="confidence threshold for classes not listed below")
+    class_scores: dict[str, float] = Field(
+        default_factory=lambda: {
+            "person": 0.25,
+            "car": 0.35,
+            "bus": 0.5,
+            "truck": 0.5,
+            "bicycle": 0.3,
+            "motorcycle": 0.35,
+            "traffic light": 0.2,
+            "stop sign": 0.5,
+        },
+        description="threshold per class, each chosen for the lowest count error on the dev "
+        "half of the counting benchmark, see reports/counting_eval.json",
     )
     nms_iou: float = 0.45
     classes: list[str] = Field(
@@ -97,6 +107,14 @@ class CountConfig(_Section):
             "dog",
         ]
     )
+
+    def threshold(self, label: str) -> float:
+        """Lowest confidence at which an object of this class is counted."""
+        return self.class_scores.get(label, self.score)
+
+    @property
+    def lowest_threshold(self) -> float:
+        return min(self.threshold(label) for label in self.classes)
 
 
 class ComposeConfig(_Section):
@@ -125,6 +143,11 @@ class CardConfig(_Section):
 class ModelsConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
     dir: str = Field("models", description="directory that holds the downloaded ONNX files")
+    detector: Literal["accurate", "fast"] = Field(
+        "accurate",
+        description="accurate = YOLOX-l; fast = YOLOX-s, about a quarter of the time and "
+        "more people missed (download it with: street-scene models --fast)",
+    )
     intra_op_threads: int = Field(0, description="0 lets onnxruntime decide")
 
 

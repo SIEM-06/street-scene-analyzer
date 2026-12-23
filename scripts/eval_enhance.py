@@ -130,8 +130,8 @@ def make_figure(report: dict, path: Path) -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    sets = [k for k in SETS if k in report]
-    fig, axes = plt.subplots(1, len(sets), figsize=(5.6 * len(sets), 4), squeeze=False)
+    sets = [k for k in SETS if k in report][-1:]  # the held-out photos; the rest is in the JSON
+    fig, axes = plt.subplots(1, len(sets), figsize=(8.5 * len(sets), 4.6), squeeze=False)
     colours = {"none": "#9aa0a6", "conditional": "#2a6f97", "always": "#e09f3e"}
     for ax, key in zip(axes[0], sets, strict=True):
         rows = report[key]["by_degradation"]
@@ -147,7 +147,7 @@ def make_figure(report: dict, path: Path) -> None:
         ax.set_xticks(x, [d.replace("_", "\n") for d in DEGRADATIONS])
         ax.set_ylabel("SSIM vs. undamaged reference")
         ax.set_ylim(0, 1.05)
-        ax.set_title(f"{key} ({report[key]['images']} images)")
+        ax.set_title(f"{report[key]['images']} photos ({key.replace('_', ' ')})")
         ax.legend(loc="lower left", fontsize=8)
     fig.tight_layout()
     path.parent.mkdir(parents=True, exist_ok=True)

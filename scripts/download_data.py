@@ -212,7 +212,7 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--n-faces-general", type=int, default=150)
     parser.add_argument("--n-plates", type=int, default=300)
-    parser.add_argument("--n-coco", type=int, default=300)
+    parser.add_argument("--n-coco", type=int, default=1000)
     args = parser.parse_args()
     for subset in args.subsets or ALL_SUBSETS:
         if subset == "openimages-faces":

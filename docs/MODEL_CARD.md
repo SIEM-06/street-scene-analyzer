@@ -1,4 +1,4 @@
-# Model card: street-scene-analyzer 0.1.0
+# Model card: street-scene-analyzer 0.2.0
 
 This card describes the whole pipeline. Nothing in it was trained by me: it combines three
 released models with rules and thresholds, and the numbers below measure that combination.
@@ -29,7 +29,7 @@ released models with rules and thresholds, and the numbers below measure that co
 | Part | Model or method | Trained on | Licence |
 |---|---|---|---|
 | Face detection | YuNet-n (ONNX), run on the full image and on overlapping tiles | WIDER FACE | BSD-3-Clause |
-| Person / vehicle / object detection | YOLOX-s (ONNX) | COCO train2017 | Apache-2.0 |
+| Person / vehicle / object detection | YOLOX-l (ONNX); YOLOX-s with `--fast` | COCO train2017 | Apache-2.0 |
 | Sign OCR | Tesseract 5, `tur` + `eng` | synthetic text lines (Tesseract project) | Apache-2.0 |
 | Enhancement | gamma, CLAHE, dark-channel dehazing, non-local-means denoising, grey-world balance; each only when its diagnostic fires | none | OpenCV, Apache-2.0 |
 | Scene composition | colour and position rules | none | MIT |
@@ -55,7 +55,7 @@ Sources and SHA-256 checksums: [MODELS.md](MODELS.md).
 |---|---|---|
 | Open Images V7 validation, "Human face" boxes | 378 images, 816 faces | face coverage |
 | Open Images V7 validation, "Vehicle registration plate" boxes | 300 images, 412 plates | plate coverage |
-| COCO val2017, images with street objects | 150 dev + 150 test | counting threshold and result |
+| COCO val2017, images with street objects | 476 dev + 476 test | counting thresholds, count ranges and result |
 | COCO val2017 with synthetic damage | 40 dev + 40 test | enhancement |
 | Rendered Turkish signs | 300 test signs, three damage levels | OCR |
 | Drawn scenes with exact masks | 200 | composition sanity check |
@@ -69,27 +69,29 @@ of the annotated box was redacted.
 
 | | Default | `--strict` |
 |---|---|---|
-| Faces covered, all 816 | 92.5% | 95.7% |
-| Faces under 24 px (44) | 77.3% | 90.9% |
-| Faces 24-48 px (144) | 91.0% | 93.8% |
-| Faces 48-96 px (274) | 93.8% | 96.4% |
-| Faces ≥ 96 px (354) | 94.1% | 96.6% |
-| Mean share of the image redacted | 15.1% | 27.3% |
+| Faces covered, all 816 | 92.5% | 96.6% |
+| Faces under 24 px (44) | 81.8% | 90.9% |
+| Faces 24-48 px (144) | 91.0% | 95.1% |
+| Faces 48-96 px (274) | 93.8% | 97.1% |
+| Faces ≥ 96 px (354) | 93.5% | 97.5% |
+| Mean share of the image redacted | 15.2% | 28.0% |
 
 | | Result |
 |---|---|
-| Plates covered by the vehicle band, all 412 | 95.2% |
+| Plates covered by the vehicle band, all 412 | 96.8% |
 | … plates under 40 px wide (106) | 88.7% |
-| Plates whose centre lies inside any detected vehicle | 98.3% |
-| Plates covered by the classical plate finder alone | 33.7% |
-| Counting, exact match per image and class (383 pairs) | 36.3%; within ±1: 76.5%; MAE 1.10 |
-| Counting people: 1-3 / 4-9 / 10+ in frame, exact | 68.9% / 22.6% / 0.0% |
+| Plates whose centre lies inside any detected vehicle | 99.3% |
+| Plates covered by the classical plate finder alone | 30.8% |
+| Counting, exact match per image and class (1110 pairs) | 47.3%; within ±1: 82.5%; MAE 0.87 |
+| Counting people: 1-3 / 4-9 / 10+ in frame, exact | 67.8% / 30.9% / 16.7% |
+| … mean error in people | 0.4 / 1.2 / 2.2 |
+| Count ranges on the card that hold the true count (target 80%) | 86.3% |
 | OCR on rendered Turkish signs, CER / word accuracy | 0.114 / 86.2% |
 | OCR CER by damage level: clean / mild / hard | 0.018 / 0.073 / 0.242 |
 | Turkish-specific letters reproduced | 86.3% (English-only model: 0.0%) |
-| Enhancement on hazy photos, SSIM | 0.698 → 0.926 |
-| Undamaged photos left bit-identical by the enhancer | 32 of 40 |
-| Latency, mean per 0.66 MP image, CPU pinned to 2 cores | 1.94 s (OCR 1.45 s) |
+| Enhancement on hazy photos, SSIM | 0.665 → 0.901 |
+| Undamaged photos left bit-identical by the enhancer | 30 of 40 |
+| Latency, mean per 0.66 MP image, CPU pinned to 2 cores | 3.50 s (OCR 2.45 s); `--fast` 2.89 s |
 
 Pending, not measured: WIDER FACE small-face recall; composition against a segmentation
 model on real photos.
@@ -121,17 +123,18 @@ model on real photos.
 
 ## Other limitations
 
-- Counting undercounts in crowds and where objects overlap (bias −0.35 per pair overall,
-  −1.8 with ten or more people).
+- Counting undercounts in crowds and where objects overlap (bias −0.37 per pair overall,
+  −1.1 with ten or more people). The range on the card reflects that, but it was learned on
+  640-pixel COCO photos and does not hold for tiny objects in large panoramas.
 - OCR numbers come from rendered signs. Real signs with perspective, glare, decorative
   fonts or partial occlusion are harder; one of the five sample photos already shows a
   dropped first letter.
 - Composition percentages come from colour rules. Fog, night, white walls, water, green
   vehicles and awnings fool them. Every card states the method.
-- The enhancer changed 8 of 40 undamaged photos (mostly dark night scenes and strong
+- The enhancer changed 10 of 40 undamaged photos (mostly dark night scenes and strong
   colour dominance), so it is not perfectly conservative.
 
 ## Maintenance
 
-Version 0.1.0, December 2026. Author: Arda Furkan Deveci. To report a missed face or a
+Version 0.2.0, December 2026. Author: Arda Furkan Deveci. To report a missed face or a
 photo that should not be in `samples/`, open an issue in the repository.

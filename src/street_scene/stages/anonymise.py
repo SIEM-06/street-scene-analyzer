@@ -91,7 +91,7 @@ class AnonymiseStage(Stage):
         )
         detections: list[Detection] = []
         if needs_objects:
-            low = min(cfg.person_score, cfg.vehicle_score, self.config.count.score)
+            low = min(cfg.person_score, cfg.vehicle_score, self.config.count.lowest_threshold)
             detections = self.resources.object_detector.detect(ctx.image, low)
             ctx.detections = detections
         schedule = "tiles+zoom" if cfg.strict else cfg.face_schedule

@@ -25,6 +25,7 @@ RUN python scripts/download_models.py --dir /opt/models
 
 COPY app ./app
 COPY configs ./configs
+COPY samples ./samples
 
 RUN useradd --create-home --uid 10001 appuser
 USER appuser

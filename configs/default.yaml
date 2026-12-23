@@ -32,6 +32,15 @@ anonymise:
 count:
   enabled: true
   score: 0.25
+  class_scores:
+    person: 0.25
+    car: 0.35
+    bus: 0.5
+    truck: 0.5
+    bicycle: 0.3
+    motorcycle: 0.35
+    traffic light: 0.2
+    stop sign: 0.5
   nms_iou: 0.45
   classes:
   - person
@@ -62,5 +71,6 @@ card:
   jpeg_quality: 90
 models:
   dir: models
+  detector: accurate
   intra_op_threads: 0
 allow_unanonymised_output: false

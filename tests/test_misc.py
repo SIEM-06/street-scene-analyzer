@@ -47,7 +47,9 @@ def test_enabled_stages_follow_the_flags():
 
 
 def test_model_registry_is_complete_and_github_hosted():
-    assert set(models.MODELS) == {"face", "objects"}
+    assert set(models.MODELS) == {"face", "objects", "objects_fast"}
+    assert models.required_models() == ("face", "objects")
+    assert models.required_models("fast") == ("face", "objects_fast")
     for spec in models.MODELS.values():
         assert len(spec.sha256) == 64 and int(spec.sha256, 16) >= 0
         assert spec.url.startswith(("https://raw.githubusercontent.com/", "https://github.com/"))

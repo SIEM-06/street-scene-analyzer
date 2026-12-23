@@ -1,21 +1,21 @@
 {
   "avenue_traffic.jpg": {
     "counts": {
-      "car": 12,
+      "car": 8,
       "truck": 1
     },
     "redactions": {
-      "plate_band": 13
+      "plate_band": 10
     },
-    "redacted_area_fraction": 0.0195,
+    "redacted_area_fraction": 0.0202,
     "signs": [],
     "composition": {
       "sky_fraction": 0.2979,
-      "vegetation_fraction": 0.0898,
-      "other_fraction": 0.6123
+      "vegetation_fraction": 0.0897,
+      "other_fraction": 0.6124
     },
     "enhancement_applied": [],
-    "total_ms": 1267.0
+    "total_ms": 3968.01
   },
   "bicycle_signal.jpg": {
     "counts": {
@@ -30,17 +30,17 @@
       "other_fraction": 0.7006
     },
     "enhancement_applied": [],
-    "total_ms": 3184.89
+    "total_ms": 6588.61
   },
   "rural_road_truck.jpg": {
     "counts": {
-      "car": 2,
+      "car": 1,
       "truck": 1
     },
     "redactions": {
-      "plate_band": 3
+      "plate_band": 2
     },
-    "redacted_area_fraction": 0.009,
+    "redacted_area_fraction": 0.0089,
     "signs": [],
     "composition": {
       "sky_fraction": 0.1331,
@@ -48,7 +48,7 @@
       "other_fraction": 0.7467
     },
     "enhancement_applied": [],
-    "total_ms": 1233.37
+    "total_ms": 4417.01
   },
   "signal_and_sign.jpg": {
     "counts": {
@@ -66,7 +66,7 @@
       "other_fraction": 0.8269
     },
     "enhancement_applied": [],
-    "total_ms": 2012.01
+    "total_ms": 4499.47
   },
   "street_sign_hillside.jpg": {
     "counts": {
@@ -85,6 +85,6 @@
       "other_fraction": 0.8472
     },
     "enhancement_applied": [],
-    "total_ms": 1580.0
+    "total_ms": 3024.82
   }
 }

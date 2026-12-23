@@ -30,7 +30,7 @@ def build_card(ctx: SceneContext, strict: bool, method: str) -> dict:
     width, height = ctx.size
     kinds = Counter(r.kind for r in ctx.redactions)
     return {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "tool": f"street-scene-analyzer {__version__}",
         "source": ctx.source_name,
         "image": {"width": width, "height": height},
@@ -44,6 +44,7 @@ def build_card(ctx: SceneContext, strict: bool, method: str) -> dict:
         },
         "enhancement": ctx.enhancement,
         "counts": ctx.counts,
+        "count_ranges": ctx.count_ranges,
         "objects": [
             {"label": d.label, "score": round(d.score, 3), "box": d.box.as_list()}
             for d in (ctx.detections or [])

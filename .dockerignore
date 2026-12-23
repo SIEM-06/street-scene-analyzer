@@ -7,7 +7,6 @@ notebooks
 reports
 docs
 tests
-samples
 **/__pycache__
 *.egg-info
 .pytest_cache

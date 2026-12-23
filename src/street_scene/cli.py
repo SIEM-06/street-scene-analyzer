@@ -12,7 +12,13 @@ import typer
 
 from street_scene import __version__
 from street_scene.config import STAGE_ORDER, PipelineConfig
-from street_scene.models import MODELS, ModelMissingError, download_model, models_dir
+from street_scene.models import (
+    MODELS,
+    ModelMissingError,
+    download_model,
+    models_dir,
+    required_models,
+)
 from street_scene.pipeline import Pipeline, list_images, write_outputs
 
 app = typer.Typer(
@@ -23,11 +29,13 @@ app = typer.Typer(
 
 
 def _load_config(
-    config_path: Optional[Path], strict: bool, method: Optional[str]
+    config_path: Optional[Path], strict: bool, method: Optional[str], fast: bool = False
 ) -> PipelineConfig:
     cfg = PipelineConfig.from_yaml(config_path) if config_path else PipelineConfig()
     if strict:
         cfg.anonymise.strict = True
+    if fast:
+        cfg.models.detector = "fast"
     if method:
         cfg.anonymise.method = method  # type: ignore[assignment]
         cfg = PipelineConfig.model_validate(cfg.model_dump())
@@ -105,9 +113,10 @@ def analyze(
     config: Optional[Path] = typer.Option(None, "--config", "-c", help="YAML configuration"),
     strict: bool = typer.Option(False, "--strict", help="redact whole uncertain persons"),
     method: Optional[str] = typer.Option(None, "--method", help="blur or fill"),
+    fast: bool = typer.Option(False, "--fast", help="small detector: quicker, counts less well"),
 ) -> None:
     """Anonymise, then count objects, estimate composition and read signs."""
-    pipeline = Pipeline(_load_config(config, strict, method))
+    pipeline = Pipeline(_load_config(config, strict, method, fast))
     _run_batch(pipeline, source, out)
 
 
@@ -118,9 +127,10 @@ def anonymize(
     config: Optional[Path] = typer.Option(None, "--config", "-c", help="YAML configuration"),
     strict: bool = typer.Option(False, "--strict", help="redact whole uncertain persons"),
     method: Optional[str] = typer.Option(None, "--method", help="blur or fill"),
+    fast: bool = typer.Option(False, "--fast", help="small detector: quicker, counts less well"),
 ) -> None:
     """Only anonymise: faces, uncertain heads and licence plates."""
-    cfg = _load_config(config, strict, method)
+    cfg = _load_config(config, strict, method, fast)
     for name in ("enhance", "count", "compose", "ocr"):
         getattr(cfg, name).enabled = False
     cfg.card.draw_boxes = False
@@ -133,10 +143,11 @@ def benchmark(
     repeat: int = typer.Option(3, "--repeat", "-r", min=1, help="passes over the images"),
     config: Optional[Path] = typer.Option(None, "--config", "-c", help="YAML configuration"),
     strict: bool = typer.Option(False, "--strict"),
+    fast: bool = typer.Option(False, "--fast", help="small detector: quicker, counts less well"),
     report: Optional[Path] = typer.Option(None, "--report", help="write the summary as JSON"),
 ) -> None:
     """Per-stage latency over a set of images. Writes no images."""
-    pipeline = Pipeline(_load_config(config, strict, None))
+    pipeline = Pipeline(_load_config(config, strict, None, fast))
     images = list_images(source)
     if not images:
         typer.echo(f"no images found in {source}", err=True)
@@ -179,11 +190,12 @@ def benchmark(
 @app.command()
 def models(
     directory: Optional[Path] = typer.Option(None, "--dir", help="target directory"),
+    fast: bool = typer.Option(False, "--fast", help="small detector (36 MB) instead of YOLOX-l"),
 ) -> None:
     """Download the ONNX models and verify their SHA-256 checksums."""
-    for key, spec in MODELS.items():
+    for key in required_models("fast" if fast else "accurate"):
         path = download_model(key, directory)
-        typer.echo(f"{key}: {path} ({spec.licence}, sha256 ok)")
+        typer.echo(f"{key}: {path} ({MODELS[key].licence}, sha256 ok)")
     typer.echo(f"models directory: {models_dir(directory)}")
 
 

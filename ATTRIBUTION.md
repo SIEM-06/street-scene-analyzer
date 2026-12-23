@@ -30,7 +30,7 @@ synthetically degraded versions) are adaptations under the same CC BY 2.0 terms.
 | Model | Authors | Licence |
 |---|---|---|
 | YuNet face detector | Shiqi Yu and contributors, <https://github.com/ShiqiYu/libfacedetection.train> | BSD-3-Clause |
-| YOLOX-s | Megvii Inc., <https://github.com/Megvii-BaseDetection/YOLOX> | Apache-2.0 |
+| YOLOX-l, YOLOX-s | Megvii Inc., <https://github.com/Megvii-BaseDetection/YOLOX> | Apache-2.0 |
 | Tesseract OCR and `tur`/`eng` data | The Tesseract authors, <https://github.com/tesseract-ocr> | Apache-2.0 |
 
 ## Evaluation data (downloaded at evaluation time, never committed)

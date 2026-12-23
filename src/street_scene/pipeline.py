@@ -10,7 +10,7 @@ import numpy as np
 
 from street_scene.config import STAGE_ORDER, PipelineConfig
 from street_scene.detectors.base import FaceDetector, ObjectDetector
-from street_scene.models import model_path
+from street_scene.models import DETECTOR_MODELS, model_path
 from street_scene.ocr_engine import OcrEngine
 from street_scene.stages import STAGE_REGISTRY, Stage
 from street_scene.types import SceneContext
@@ -61,7 +61,7 @@ class Resources:
 
             cfg = self._config
             self._objects = YoloxDetector(
-                model_path("objects", cfg.models.dir),
+                model_path(DETECTOR_MODELS[cfg.models.detector], cfg.models.dir),
                 nms_iou=cfg.count.nms_iou,
                 intra_op_threads=cfg.models.intra_op_threads,
             )

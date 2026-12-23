@@ -5,11 +5,11 @@ import json
 import numpy as np
 import pytest
 
-from street_scene.config import STAGE_ORDER, PipelineConfig
+from street_scene.config import STAGE_ORDER, CountConfig, PipelineConfig
 from street_scene.models import ModelMissingError
 from street_scene.pipeline import Pipeline, encode_jpeg, list_images
 from street_scene.stages import STAGE_REGISTRY, Stage, register_stage
-from street_scene.stages.count import count_objects
+from street_scene.stages.count import countable
 from street_scene.types import Box, Detection, TextLine
 from tests.conftest import StubObjectDetector, StubOcr
 
@@ -37,7 +37,7 @@ def test_full_run_produces_a_complete_card(scene, stub_pipeline):
     ctx = pipeline.run(scene.image, "scene.png")
     card = ctx.card
     assert json.loads(json.dumps(card)) == card  # JSON-serialisable
-    assert card["schema_version"] == "1.0" and card["source"] == "scene.png"
+    assert card["schema_version"] == "1.1" and card["source"] == "scene.png"
     assert card["image"] == {"width": 640, "height": 480}
     assert card["privacy"]["anonymised"] is True
     assert card["privacy"]["mode"] == "default"
@@ -94,16 +94,38 @@ def test_object_detector_runs_once_and_count_reuses_it(scene, stub_pipeline):
     assert detector.calls == 1
 
 
-def test_count_threshold_and_class_filter():
+def test_each_class_has_its_own_threshold():
+    box = Box(0, 0, 1, 1)
     detections = [
-        Detection(Box(0, 0, 1, 1), "car", 0.9),
-        Detection(Box(0, 0, 1, 1), "car", 0.3),
-        Detection(Box(0, 0, 1, 1), "zebra", 0.99),
-        Detection(Box(0, 0, 1, 1), "person", 0.5),
+        Detection(box, "person", 0.3),
+        Detection(box, "car", 0.3),
+        Detection(box, "car", 0.4),
+        Detection(box, "zebra", 0.99),
+        Detection(box, "dog", 0.3),
     ]
-    assert count_objects(detections, 0.45, ["person", "car"]) == {"person": 1, "car": 1}
-    assert count_objects(detections, 0.2, ["car"]) == {"car": 2}
-    assert count_objects([], 0.2, ["car"]) == {}
+    cfg = CountConfig()
+    assert [(d.label, d.score) for d in countable(detections, cfg)] == [
+        ("person", 0.3),
+        ("car", 0.4),
+        ("dog", 0.3),  # not tuned: falls back to the general threshold
+    ]
+    assert cfg.lowest_threshold == min(cfg.class_scores.values())
+    cfg.classes = ["car"]
+    assert len(countable(detections, cfg)) == 1
+
+
+def test_card_shows_a_range_that_contains_each_count(scene, stub_pipeline):
+    card = stub_pipeline().run(scene.image).card
+    assert set(card["count_ranges"]) == {"person", "car"}
+    for label, (low, high) in card["count_ranges"].items():
+        assert 0 <= low <= card["counts"][label] <= high
+
+
+def test_no_range_is_claimed_for_a_changed_threshold(scene, stub_pipeline):
+    cfg = PipelineConfig()
+    cfg.count.class_scores["person"] = 0.55
+    card = stub_pipeline(cfg).run(scene.image).card
+    assert "person" in card["counts"] and "person" not in card["count_ranges"]
 
 
 def test_text_inside_vehicles_is_never_reported(scene, stub_pipeline):

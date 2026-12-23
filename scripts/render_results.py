@@ -26,6 +26,7 @@ def render(reports: Path) -> str:
     anon, counting, enhance = load("anonymisation_eval.json"), load("counting_eval.json"), None
     enhance, comp = load("enhancement_eval.json"), load("composition_eval.json")
     ocr, latency = load("ocr_eval.json"), load("latency.json")
+    fast_total = load("latency_fast.json")["stages"]["total"]
 
     faces, plates = anon["faces"], anon["plates"]
     fc, pc = faces["configs"], plates["configs"]
@@ -37,8 +38,10 @@ def render(reports: Path) -> str:
     small = default["by_face_height"]["<24 px"]
     street = default["by_group"]["street"]
     band, heuristic = pc["band (default)"], pc["heuristic only"]
-    test = counting["test"]
-    crowd = test["person_by_crowd_size"]
+    now, before = counting["detectors"]["accurate"], counting["baseline_v0_1"]
+    fast = counting["detectors"]["fast"]["test"]["overall"]
+    test, hits = now["test"], now["ranges_on_test"]
+    crowd, crowd_before = (counting["people_all_photos"][v] for v in ("v0.2", "v0.1"))
     eset_name = "coco_test" if "coco_test" in enhance else "samples"
     eset = enhance[eset_name]
     e = eset["by_degradation"]
@@ -84,14 +87,17 @@ def render(reports: Path) -> str:
         ("… classical plate detector only", "same",
          f"{pct(heuristic['overall']['recall'])} (redacts {pct(heuristic['mean_redacted_area'])})",
          "same", "anonymisation_eval.json"),
-        ("**Counting**, YOLOX-s at the dev-chosen threshold "
-         f"{counting['selected_threshold']}", "exact count per image and class",
-         f"**{pct(test['overall']['exact'])}** (±1: {pct(test['overall']['within1'])}, MAE {test['overall']['mae']:.2f})",
-         f"{counting['images']['test']} COCO val2017 street images (test half)",
-         "counting_eval.json"),
-        ("… people, by how many are in the frame", "exact count",
-         f"1-3: {pct(crowd['1-3 people']['exact'], 0)}, 4-9: {pct(crowd['4-9 people']['exact'], 0)}, 10+: {pct(crowd['10+ people']['exact'], 0)}",
-         "same", "counting_eval.json"),
+        ("**Counting**, YOLOX-l with one threshold per class", "exact count per image and class",
+         f"**{pct(test['overall']['exact'])}** (±1: {pct(test['overall']['within1'])}, MAE {test['overall']['mae']:.2f}); v0.1: {pct(before['overall']['exact'])}, MAE {before['overall']['mae']:.2f}",
+         f"{counting['images']['test']} COCO val2017 street photos (test half)", "counting_eval.json"),
+        ("… photos with 10 or more people", "people miscounted per photo",
+         f"{crowd['10+ people']['mae']:.1f} (v0.1: {crowd_before['10+ people']['mae']:.1f}); exact in {pct(crowd['10+ people']['exact'], 0)}",
+         f"{crowd['10+ people']['n']} photos (both halves)", "counting_eval.json"),
+        ("… range on the card", f"true count inside the range (target {pct(counting['range_target'], 0)})",
+         f"**{pct(hits['all']['hit'])}**, on average {hits['all']['mean_width']:.1f} wide",
+         f"{hits['all']['n']} counts, same photos", "counting_eval.json"),
+        ("… `--fast` (YOLOX-s)", "exact count per image and class",
+         f"{pct(fast['exact'])} (±1: {pct(fast['within1'])}, MAE {fast['mae']:.2f})", "same", "counting_eval.json"),
         ("**Enhancement**, haze", "SSIM before → after", ssim_row("haze"), edata,
          "enhancement_eval.json"),
         ("… low light", "same", ssim_row("low_light"), "same", "enhancement_eval.json"),
@@ -120,7 +126,7 @@ def render(reports: Path) -> str:
          "Hugging Face blocked; `notebooks/colab_segformer_composition.ipynb`", "not yet"),
         ("**Latency**, full pipeline, CPU only (run pinned to 2 cores)", "mean / p95 per image",
          f"{stages['total']['mean_ms'] / 1000:.2f} s / {stages['total']['p95_ms'] / 1000:.2f} s "
-         f"(OCR {stages['ocr']['mean_ms'] / 1000:.2f} s, anonymise {stages['anonymise']['mean_ms'] / 1000:.2f} s)",
+         f"(OCR {stages['ocr']['mean_ms'] / 1000:.2f} s, anonymise {stages['anonymise']['mean_ms'] / 1000:.2f} s); `--fast`: {fast_total['mean_ms'] / 1000:.2f} s",
          f"{latency['images']} sample photos x {latency['repeat']}, {latency['mean_megapixels']:.2f} MP",
          "latency.json"),
     ]  # fmt: skip

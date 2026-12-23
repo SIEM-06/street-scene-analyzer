@@ -45,15 +45,32 @@ MODELS: dict[str, ModelSpec] = {
     ),
     "objects": ModelSpec(
         key="objects",
+        filename="yolox_l.onnx",
+        url="https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_l.onnx",
+        sha256="7860ae79de6c89a3c1eb72ae9a2756c0ccfbe04b7791bb5880afabd97855a411",
+        size_bytes=216746733,
+        licence="Apache-2.0",
+        licence_url="https://github.com/Megvii-BaseDetection/YOLOX/blob/main/LICENSE",
+        description="YOLOX-l object detector, 640x640, 80 COCO classes (default)",
+    ),
+    "objects_fast": ModelSpec(
+        key="objects_fast",
         filename="yolox_s.onnx",
         url="https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_s.onnx",
         sha256="c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063",
         size_bytes=35858002,
         licence="Apache-2.0",
         licence_url="https://github.com/Megvii-BaseDetection/YOLOX/blob/main/LICENSE",
-        description="YOLOX-s object detector, 640x640, 80 COCO classes",
+        description="YOLOX-s object detector, 640x640, 80 COCO classes (optional, faster)",
     ),
 }
+
+DETECTOR_MODELS = {"accurate": "objects", "fast": "objects_fast"}
+
+
+def required_models(detector: str = "accurate") -> tuple[str, ...]:
+    """Registry keys needed to run the pipeline with this detector."""
+    return ("face", DETECTOR_MODELS[detector])
 
 
 class ModelMissingError(FileNotFoundError):
@@ -106,7 +123,3 @@ def download_model(key: str, directory: str | os.PathLike[str] | None = None) ->
         )
     partial.replace(target)
     return target
-
-
-def download_all(directory: str | os.PathLike[str] | None = None) -> dict[str, Path]:
-    return {key: download_model(key, directory) for key in MODELS}

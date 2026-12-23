@@ -4,15 +4,18 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.10", "3.13"]
+        python-version: ["3.11", "3.14"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -28,3 +31,30 @@ jobs:
       # images with stub detectors. Tests marked "models" or "tesseract" are skipped.
       - name: Test
         run: pytest -q
+
+  # The real thing: Tesseract and both models inside the image, asked about two sample photos.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the image (downloads and verifies the models)
+        run: docker build -t street-scene-analyzer .
+      - name: Start the service
+        run: |
+          docker run --detach --name street --publish 8000:8000 street-scene-analyzer
+          timeout 60 sh -c 'until curl --silent --fail localhost:8000/health; do sleep 2; done'
+      - name: Analyse two sample photos
+        run: |
+          curl --silent --fail --request POST "localhost:8000/samples/avenue_traffic?annotated=false" > cars.json
+          curl --silent --fail --request POST "localhost:8000/samples/street_sign_hillside?annotated=false" > sign.json
+          python3 - <<'PY'
+          import json
+          cars, sign = (json.load(open(name))["card"] for name in ("cars.json", "sign.json"))
+          print(cars["counts"], cars["count_ranges"], cars["privacy"]["redactions"])
+          print([line["text"] for line in sign["signs"]])
+          assert cars["privacy"]["anonymised"] and cars["counts"]["car"] >= 5
+          assert any("Laguna" in line["text"] for line in sign["signs"])
+          PY
+      - name: Container log
+        if: always()
+        run: docker logs street --tail 60
