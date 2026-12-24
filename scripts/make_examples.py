@@ -88,7 +88,7 @@ def main() -> None:
     (examples / "summary.json").write_text(
         json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8"
     )
-    for name in ("avenue_traffic", "street_sign_hillside"):
+    for name in ("sunset_avenue", "highway_signs", "country_road_sign"):
         cv2.imwrite(
             str(figures / f"example_{name}.jpg"),
             cv2.imread(str(examples / f"{name}.annotated.jpg")),
@@ -109,7 +109,7 @@ def main() -> None:
         cv2.imwrite(str(figures / f"synthetic_before_after_{tag}.png"), figure)
 
     # 3. enhancement on a deliberately damaged sample (the damage is synthetic and known)
-    reference = cv2.imread(str(args.samples / "rural_road_truck.jpg"))
+    reference = cv2.imread(str(args.samples / "coastal_highway.jpg"))
     transmission = np.linspace(0.35, 0.60, reference.shape[0], dtype=np.float32)[:, None, None]
     veil = np.array([228.0, 230.0, 232.0]) * (1.0 - transmission)
     hazy = np.clip(reference * transmission + veil, 0, 255).astype(np.uint8)

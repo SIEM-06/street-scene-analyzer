@@ -30,11 +30,12 @@ import cv2
 import numpy as np
 
 from street_scene.config import AnonymiseConfig
-from street_scene.detectors.yolox import YoloxDetector
+from street_scene.detectors.dfine import DFineDetector
 from street_scene.detectors.yunet import SCHEDULES, YuNetFaceDetector
+from street_scene.labels import VEHICLES
 from street_scene.metrics import boxes_to_mask, coverage
 from street_scene.models import model_path
-from street_scene.stages.anonymise import VEHICLE_LABELS, plan_redactions
+from street_scene.stages.anonymise import plan_redactions
 from street_scene.types import Box, Detection
 
 FACE_BUCKETS = [(0, 24, "<24 px"), (24, 48, "24-48 px"), (48, 96, "48-96 px"), (96, 1e9, ">=96 px")]
@@ -195,7 +196,7 @@ def eval_plates(root: Path, obj_det, min_cov: float, limit: int | None) -> dict:
         h, w = image.shape[:2]
         truth = [to_pixels(p["box"], w, h) for p in subset[image_id]["plates"] if not p["group"]]
         objects = obj_det.detect(image, 0.25)
-        vehicles = [d.box for d in objects if d.label in VEHICLE_LABELS]
+        vehicles = [d.box for d in objects if d.label in VEHICLES]
         for box in truth:
             total += 1
             inside_detected += any(v.contains_point(*box.center) for v in vehicles)
@@ -282,7 +283,7 @@ def main() -> None:
     if not (args.data_dir / "faces.json").is_file():
         raise SystemExit("benchmark data missing: run python scripts/download_data.py first")
     face_det = YuNetFaceDetector(model_path("face", args.models_dir))
-    obj_det = YoloxDetector(model_path("objects", args.models_dir))
+    obj_det = DFineDetector(model_path("objects", args.models_dir))
     report = {
         "caveats": [
             "Open Images faces skew medium/large; small street-level faces are rare here.",

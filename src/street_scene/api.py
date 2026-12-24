@@ -24,6 +24,7 @@ from fastapi.responses import FileResponse, JSONResponse
 
 from street_scene import __version__
 from street_scene.config import PipelineConfig
+from street_scene.labels import COLOURS, plural
 from street_scene.models import MODELS, ModelMissingError, models_dir, required_models
 from street_scene.ocr_engine import tesseract_available
 from street_scene.pipeline import Pipeline, encode_jpeg
@@ -70,6 +71,11 @@ def create_app(
             "ocr_available": tesseract_available(default_pipeline.config.ocr.languages),
             "privacy_note": PRIVACY_NOTE,
         }
+
+    @app.get("/labels")
+    def labels() -> dict[str, dict[str, str]]:
+        """Every object label with its plural and the colour the page draws it in."""
+        return {k: {"plural": plural(k), "colour": colour} for k, colour in COLOURS.items()}
 
     @app.post("/analyze")
     async def analyze(

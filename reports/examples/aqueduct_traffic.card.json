@@ -1,0 +1,230 @@
+{
+  "schema_version": "1.2",
+  "tool": "street-scene-analyzer 0.3.0",
+  "source": "aqueduct_traffic.jpg",
+  "image": {
+    "width": 880,
+    "height": 768
+  },
+  "privacy": {
+    "anonymised": true,
+    "mode": "default",
+    "method": "blur",
+    "redactions": {
+      "face": 3,
+      "head_fallback": 5,
+      "plate_band": 23
+    },
+    "redacted_area_fraction": 0.0845,
+    "note": "Blurring is best-effort and not a legal anonymisation guarantee."
+  },
+  "enhancement": {
+    "diagnostics": {
+      "mean_luma": 0.5429,
+      "spread": 0.6392,
+      "haze": 0.1116,
+      "noise_sigma": 0.7413,
+      "cast": 0.0151
+    },
+    "applied": []
+  },
+  "counts": {
+    "person": 2,
+    "car": 4,
+    "taxi": 4,
+    "minibus or van": 2,
+    "bus": 1,
+    "street light": 2
+  },
+  "count_ranges": {
+    "person": [
+      1,
+      3
+    ],
+    "car": [
+      3,
+      6
+    ],
+    "minibus or van": [
+      2,
+      2
+    ],
+    "bus": [
+      1,
+      1
+    ],
+    "street light": [
+      0,
+      5
+    ]
+  },
+  "objects": [
+    {
+      "label": "street light",
+      "score": 0.936,
+      "box": [
+        300,
+        265,
+        348,
+        533
+      ]
+    },
+    {
+      "label": "minibus or van",
+      "score": 0.879,
+      "box": [
+        622,
+        489,
+        702,
+        562
+      ]
+    },
+    {
+      "label": "taxi",
+      "score": 0.878,
+      "box": [
+        748,
+        548,
+        843,
+        613
+      ]
+    },
+    {
+      "label": "bus",
+      "score": 0.82,
+      "box": [
+        0,
+        460,
+        57,
+        520
+      ]
+    },
+    {
+      "label": "taxi",
+      "score": 0.81,
+      "box": [
+        730,
+        546,
+        785,
+        601
+      ]
+    },
+    {
+      "label": "minibus or van",
+      "score": 0.797,
+      "box": [
+        562,
+        513,
+        608,
+        553
+      ]
+    },
+    {
+      "label": "person",
+      "score": 0.752,
+      "box": [
+        108,
+        489,
+        122,
+        523
+      ]
+    },
+    {
+      "label": "person",
+      "score": 0.748,
+      "box": [
+        85,
+        488,
+        99,
+        523
+      ]
+    },
+    {
+      "label": "taxi",
+      "score": 0.744,
+      "box": [
+        353,
+        527,
+        432,
+        564
+      ]
+    },
+    {
+      "label": "street light",
+      "score": 0.738,
+      "box": [
+        630,
+        410,
+        652,
+        488
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.737,
+      "box": [
+        0,
+        534,
+        176,
+        709
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.723,
+      "box": [
+        155,
+        489,
+        214,
+        527
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.704,
+      "box": [
+        422,
+        542,
+        573,
+        633
+      ]
+    },
+    {
+      "label": "taxi",
+      "score": 0.669,
+      "box": [
+        330,
+        499,
+        368,
+        520
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.62,
+      "box": [
+        868,
+        546,
+        880,
+        599
+      ]
+    }
+  ],
+  "composition": {
+    "method": "colour-position heuristic (not semantic segmentation)",
+    "sky_fraction": 0.0533,
+    "vegetation_fraction": 0.0022,
+    "other_fraction": 0.9446
+  },
+  "signs": [],
+  "timings_ms": {
+    "enhance": 74.88,
+    "anonymise": 1041.25,
+    "count": 2.04,
+    "compose": 8.45,
+    "ocr": 1060.67,
+    "card": 3.84,
+    "total": 2191.13
+  },
+  "warnings": []
+}

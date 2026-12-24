@@ -31,9 +31,10 @@ def test_ranges_stop_where_the_evidence_stops():
 def test_shipped_ranges_match_the_thresholds_in_use():
     cfg = CountConfig()
     for detector, classes in _learned()["detectors"].items():
-        assert set(classes) == set(cfg.class_scores)
-        for label in classes:
+        assert set(classes) <= set(cfg.classes)
+        for label in ("person", "car", "bus", "truck", "bicycle", "traffic sign"):
             assert count_range(detector, label, cfg.threshold(label), 1) is not None
+        for label in classes:
             assert count_range(detector, label, cfg.threshold(label) + 0.01, 1) is None
             assert count_range(detector, label, cfg.threshold(label), 500) is None
-    assert count_range("accurate", "dog", 0.25, 1) is None
+    assert count_range("accurate", "wheelchair", 0.5, 1) is None

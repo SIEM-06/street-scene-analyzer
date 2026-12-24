@@ -31,29 +31,48 @@ anonymise:
   mosaic_cells: 4
 count:
   enabled: true
-  score: 0.25
+  score: 0.5
   class_scores:
-    person: 0.25
-    car: 0.35
-    bus: 0.5
-    truck: 0.5
-    bicycle: 0.3
-    motorcycle: 0.35
-    traffic light: 0.2
-    stop sign: 0.5
-  nms_iou: 0.45
+    person: 0.5
+    car: 0.6
+    taxi: 0.6
+    minibus or van: 0.6
+    bus: 0.6
+    truck: 0.65
+    ambulance: 0.6
+    motorcycle: 0.55
+    bicycle: 0.45
+    traffic light: 0.7
+    traffic sign: 0.65
+    street light: 0.5
+    bin: 0.65
+    dog: 0.6
+  nms_iou: 0.7
   classes:
   - person
-  - bicycle
   - car
-  - motorcycle
+  - taxi
+  - minibus or van
   - bus
   - truck
+  - ambulance
+  - motorcycle
+  - bicycle
+  - scooter
+  - tram or train
+  - boat
   - traffic light
-  - stop sign
+  - traffic sign
+  - street light
+  - traffic cone
+  - bin
   - bench
-  - fire hydrant
-  - parking meter
+  - flag
+  - awning
+  - umbrella
+  - stroller
+  - wheelchair
+  - cat
   - dog
 compose:
   enabled: true

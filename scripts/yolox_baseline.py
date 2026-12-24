@@ -1,13 +1,18 @@
-"""YOLOX object detector (Apache-2.0 code and weights) on ONNX Runtime."""
+"""YOLOX-l, the object detector of v0.2, kept only as the baseline of the evaluation.
+
+Apache-2.0 code and weights, 80 COCO classes.
+"""
 
 from __future__ import annotations
 
+import urllib.request
 from pathlib import Path
 
 import cv2
 import numpy as np
 
 from street_scene.detectors.base import make_session, nms
+from street_scene.models import models_dir, sha256_of
 from street_scene.types import Box, Detection
 
 COCO_CLASSES: tuple[str, ...] = (
@@ -25,6 +30,25 @@ COCO_CLASSES: tuple[str, ...] = (
 )  # fmt: skip
 
 _STRIDES = (8, 16, 32)
+SPEC = {
+    "url": "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_l.onnx",
+    "sha256": "7860ae79de6c89a3c1eb72ae9a2756c0ccfbe04b7791bb5880afabd97855a411",
+}
+TO_STREET = {"train": "tram or train", "stop sign": "traffic sign"}
+
+
+def fetch_yolox(directory: Path | None = None) -> Path:
+    target = models_dir(directory) / "yolox_l.onnx"
+    if not target.is_file():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        urllib.request.urlretrieve(SPEC["url"], target)
+    if sha256_of(target) != SPEC["sha256"]:
+        raise RuntimeError(f"checksum mismatch for {target}")
+    return target
+
+
+def _name(class_id: int) -> str:
+    return TO_STREET.get(COCO_CLASSES[class_id], COCO_CLASSES[class_id])
 
 
 def letterbox(image: np.ndarray, size: int) -> tuple[np.ndarray, float]:
@@ -96,6 +120,6 @@ class YoloxDetector:
                 i = sel[k]
                 box = Box(*map(float, boxes[i])).clip(w, h)
                 if box.area > 0:
-                    detections.append(Detection(box, COCO_CLASSES[int(class_id)], float(scores[i])))
+                    detections.append(Detection(box, _name(int(class_id)), float(scores[i])))
         detections.sort(key=lambda d: -d.score)
         return detections

@@ -148,7 +148,7 @@ def build() -> Path:
     ocr = load("ocr_eval.json")
     latency = load("latency.json")
     card = json.loads(
-        (REPORTS / "examples" / "avenue_traffic.card.json").read_text(encoding="utf-8")
+        (REPORTS / "examples" / "aqueduct_traffic.card.json").read_text(encoding="utf-8")
     )
     d = Deck()
 
@@ -195,7 +195,7 @@ def build() -> Path:
     stages = [
         ("1 enhance", "only when a\ndiagnostic fires", False),
         ("2 anonymise", "faces, heads,\nplate band", True),
-        ("3 count", "YOLOX-l boxes\n+ likely range", False),
+        ("3 count", "25 labels\n+ likely range", False),
         ("4 compose", "sky / green\nheuristic", False),
         ("5 ocr", "Tesseract\ntur + eng", False),
         ("6 card", "JSON +\nannotated image", False),
@@ -274,10 +274,30 @@ def build() -> Path:
         0.6, 5.35, 12.3, 1.6, size=15,
     )  # fmt: skip
 
-    # 6 --------------------------------------------------------------- counting
+    # 6 ---------------------------------------------------------------- labels
+    old, turkey = counting["baseline_v0_2"]["test"]["overall"], counting["taxi"]["turkey"]
     now = counting["detectors"]["accurate"]
+    s = d.slide("From 8 labels to 25, the ones a street here needs", "Labels")
+    d.picture(s, REPORTS / "examples" / "sunset_avenue.annotated.jpg", 0.5, 1.8, 7.3, 4.9)
+    d.stat(s, f"{pct(turkey['precision'], 0)} / {pct(turkey['recall'], 0)}",
+           "taxi precision / recall, Turkish streets", 8.1, 1.8, 4.8, 1.4)  # fmt: skip
+    d.bullets(
+        s,
+        [
+            "New: taxi, minibus, ambulance, tram, traffic sign, street light, bin and more.",
+            "On the 7 labels both versions know, the average miscount hardly moved: "
+            f"{now['test_shared_labels']['mae']:.2f} now, {old['mae']:.2f} before.",
+            "The detector has no taxi class. A car with enough yellow is one: checked by hand on "
+            f"{turkey['taxis']} taxis and {turkey['other_cars']} other cars.",
+            "A yellow private car fools it, and so do black taxis.",
+        ],
+        8.1, 3.4, 4.8, 3.4, size=16,
+    )  # fmt: skip
+    d.text(s, "Photo: Maya-Anaïs Yataghène, CC BY 2.0.", 0.6, 6.7, 7.0, 0.35, size=12, colour=MUTED)
+
+    # 7 --------------------------------------------------------------- counting
     t, ranges = now["test"], now["ranges_on_test"]["all"]
-    crowd, before = (counting["people_all_photos"][v] for v in ("v0.2", "v0.1"))
+    signs = t["by_label"]["traffic sign"]
     s = d.slide("A count that says how far off it may be", "Counting")
     d.picture(s, FIGURES / "counting.png", 0.5, 1.75, 8.2, 3.3)
     d.stat(s, pct(ranges["hit"], 0), "of ranges hold the true count", 9.0, 1.8, 3.9, 1.4)
@@ -286,24 +306,22 @@ def build() -> Path:
     d.bullets(
         s,
         [
-            f"With 10 or more people in the photo the error fell from "
-            f"{before['10+ people']['mae']:.1f} to {crowd['10+ people']['mae']:.1f} people; the "
-            f"exact number is still rare ({pct(crowd['10+ people']['exact'], 0)}).",
             f"Thresholds and ranges learned on {counting['images']['dev']} photos, measured on "
-            f"{counting['images']['test']} others (COCO val2017).",
-            "Zooming into crowds was tried on the dev half and dropped: five times the work, "
-            "overall error 0.80 → 0.79.",
+            f"{counting['images']['test']} others (Open Images V7).",
+            f"Better than v0.2 on cars, people and traffic lights, worse on trucks, motorcycles. "
+            f"Weakest: traffic signs, {signs['mae']:.1f} miscounted per photo.",
+            "Only two test photos show ten or more people: no claim about crowds.",
         ],
         0.6, 5.2, 12.3, 1.7, size=16,
     )  # fmt: skip
 
-    # 7 ------------------------------------------------------------ composition
+    # 8 ------------------------------------------------------------ composition
     syn = comp["synthetic"]
     s = d.slide("Scene composition: a labelled heuristic, not segmentation", "Scene composition")
     d.bullets(
         s,
         [
-            "Sky: smooth blue or pale regions connected to the top edge.",
+            "Sky: smooth blue, pale or sunset regions connected to the top edge.",
             "Vegetation: excess-green index with a hue and saturation gate.",
             f"On {syn['scenes']} drawn scenes: sky error {pct(syn['sky_fraction_mae'])}, "
             f"vegetation error {pct(syn['vegetation_fraction_mae'])} of the frame.",
@@ -324,7 +342,7 @@ def build() -> Path:
         7.6, 5.2, 5.3, 1.2, size=14, colour=MUTED,
     )  # fmt: skip
 
-    # 8 -------------------------------------------------------------------- ocr
+    # 9 -------------------------------------------------------------------- ocr
     variants = ocr["test"]["variants"]
     engine = ocr["summary"]["engine"]
     base, best = variants["eng_only (frame+plates)"], variants[engine]
@@ -358,18 +376,17 @@ def build() -> Path:
         0.6, 4.55, 12.3, 2.3, size=16,
     )  # fmt: skip
 
-    # 9 ----------------------------------------------------------- example card
+    # 10 ----------------------------------------------------------- example card
     s = d.slide("One photo in, one anonymised image and one scene card out", "Example")
-    d.picture(s, REPORTS / "examples" / "avenue_traffic.annotated.jpg", 0.5, 1.8, 7.6, 3.4)
+    d.picture(s, REPORTS / "examples" / "aqueduct_traffic.annotated.jpg", 0.5, 1.8, 7.6, 4.2)
     excerpt = {
         "privacy": {k: card["privacy"][k] for k in ("anonymised", "mode", "redactions",
                                                     "redacted_area_fraction")},
         "counts": card["counts"],
-        "count_ranges": card["count_ranges"],
+        "count_ranges": {k: card["count_ranges"][k] for k in ("person", "car")},
         "composition": {k: card["composition"][k] for k in ("sky_fraction",
                                                             "vegetation_fraction")},
         "signs": [sign["text"] for sign in card["signs"]],
-        "timings_ms": {"total": card["timings_ms"]["total"]},
     }  # fmt: skip
     d.panel(s, 8.3, 1.8, 4.6, 5.05)
     lines = []
@@ -379,17 +396,17 @@ def build() -> Path:
             lines += [f"  {k}: {json.dumps(v, ensure_ascii=False)}" for k, v in content.items()]
         else:
             lines.append(f"{section}: {json.dumps(content, ensure_ascii=False)}")
-    d.text(s, lines, 8.45, 1.9, 4.3, 4.85, size=11.5, font="Liberation Mono")
+    d.text(s, lines, 8.45, 1.9, 4.3, 4.85, size=10.5, font="Liberation Mono")
     stages_ms = latency["stages"]
     d.text(
         s,
-        f"Photo: Daniel Oines, CC BY 2.0 (no identifiable people, plates unreadable at source). "
+        f"Photo: Jerome Bon, CC BY 2.0, cropped. "
         f"Mean latency on CPU (2 cores): {stages_ms['total']['mean_ms'] / 1000:.1f} s per image, "
         f"of which OCR {stages_ms['ocr']['mean_ms'] / 1000:.1f} s.",
-        0.6, 5.4, 7.5, 1.0, size=14, colour=MUTED,
+        0.6, 6.1, 7.5, 0.8, size=14, colour=MUTED,
     )  # fmt: skip
 
-    # 10 ---------------------------------------------------------------- failed
+    # 11 ---------------------------------------------------------------- failed
     s = d.slide("What failed, and what was cut", "Dead ends")
     rows = [
         ["Idea", "What happened", "Decision"],
@@ -412,13 +429,13 @@ def build() -> Path:
         0.6, 6.2, 12.3, 0.5, size=16, colour=MUTED,
     )  # fmt: skip
 
-    # 11 -------------------------------------------------------------- licences
+    # 12 -------------------------------------------------------------- licences
     s = d.slide("Licences and ethics", "Responsible use")
     rows = [
         ["Component", "Licence"],
         ["This repository", "MIT"],
         ["YuNet face detector", "BSD-3-Clause"],
-        ["YOLOX-l / YOLOX-s", "Apache-2.0"],
+        ["D-FINE-L / D-FINE-S", "Apache-2.0 *"],
         ["Tesseract + tur/eng data", "Apache-2.0"],
         ["OpenCV / ONNX Runtime", "Apache-2.0 / MIT"],
         ["Not used: Ultralytics YOLO", "AGPL-3.0"],
@@ -433,18 +450,19 @@ def build() -> Path:
             "Blurring is best-effort, not a legal anonymisation guarantee. A person can still be "
             "recognisable from clothing, gait or context.",
             "Models fetched by script with pinned SHA-256; nothing committed.",
+            "* Trained on Objects365: check its terms before commercial use.",
         ],
         6.6, 1.85, 6.3, 4.9, size=16,
     )  # fmt: skip
 
-    # 12 ------------------------------------------------------------------ next
+    # 13 ------------------------------------------------------------------ next
     s = d.slide("What is verified, and what comes next", "Status")
     d.text(s, "Measured here", 0.6, 1.85, 5.9, 0.4, size=20, bold=True, colour=ACCENT)
     d.bullets(
         s,
         [
             "Face and plate coverage on Open Images",
-            "Counting on a COCO val2017 street subset",
+            "Counting and the taxi rule on Open Images streets",
             "Enhancement PSNR / SSIM on controlled damage",
             "Turkish OCR on rendered signs",
             "Per-stage latency on CPU",
@@ -459,7 +477,7 @@ def build() -> Path:
             "A trained, permissively licensed plate detector to replace the band",
             "OCR on real Turkish street photos with consent-safe ground truth",
             "SegFormer comparison for the composition heuristic",
-            "Crowd counting by density estimation instead of boxes",
+            "A benchmark with real crowds, then density estimation",
         ],
         6.9, 2.4, 5.9, 3.5, size=17,
     )  # fmt: skip

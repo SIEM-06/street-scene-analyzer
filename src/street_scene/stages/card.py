@@ -8,21 +8,16 @@ import cv2
 import numpy as np
 
 from street_scene import __version__
+from street_scene.labels import COLOURS
 from street_scene.stages.anonymise import redacted_fraction
 from street_scene.stages.base import Stage, register_stage
-from street_scene.types import SceneContext
+from street_scene.types import Box, SceneContext
 
 PRIVACY_NOTE = "Blurring is best-effort and not a legal anonymisation guarantee."
-_PALETTE = {
-    "person": (60, 60, 230),
-    "car": (230, 140, 30),
-    "bus": (30, 170, 230),
-    "truck": (160, 90, 200),
-    "bicycle": (60, 180, 75),
-    "motorcycle": (200, 60, 160),
-    "traffic light": (0, 200, 220),
-}
-_DEFAULT_COLOUR = (120, 120, 120)
+
+
+def _bgr(colour: str) -> tuple[int, int, int]:
+    return int(colour[5:7], 16), int(colour[3:5], 16), int(colour[1:3], 16)
 
 
 def build_card(ctx: SceneContext, strict: bool, method: str) -> dict:
@@ -30,7 +25,7 @@ def build_card(ctx: SceneContext, strict: bool, method: str) -> dict:
     width, height = ctx.size
     kinds = Counter(r.kind for r in ctx.redactions)
     return {
-        "schema_version": "1.1",
+        "schema_version": "1.2",
         "tool": f"street-scene-analyzer {__version__}",
         "source": ctx.source_name,
         "image": {"width": width, "height": height},
@@ -65,26 +60,44 @@ def build_card(ctx: SceneContext, strict: bool, method: str) -> dict:
 
 
 def annotate(ctx: SceneContext) -> np.ndarray:
-    """Draw detection and sign boxes on a copy of the (anonymised) image."""
+    """Draw the counted objects and the sign text on a copy of the (anonymised) image.
+
+    Every object gets a box in the colour of its label. The name is written only where it
+    fits: not on tiny boxes, and never on top of another name. The rest stays readable.
+    """
     out = ctx.image.copy()
     h, w = out.shape[:2]
-    thickness = max(1, round(min(h, w) / 400))
-    scale = max(0.4, min(h, w) / 1100)
-    for det in ctx.detections or []:
-        colour = _PALETTE.get(det.label, _DEFAULT_COLOUR)
+    line_width = max(2, round(min(h, w) / 360))
+    scale = max(0.42, min(h, w) / 1500)
+    weight = max(1, round(scale * 1.6))
+    detections = sorted(ctx.detections or [], key=lambda d: -d.box.area)
+    for det in detections:
         x1, y1, x2, y2 = det.box.as_list()
-        cv2.rectangle(out, (x1, y1), (x2, y2), colour, thickness)
-        label = f"{det.label} {det.score:.2f}"
-        (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, scale, thickness)
-        top = max(0, y1 - th - 6)
-        cv2.rectangle(out, (x1, top), (x1 + tw + 6, top + th + 6), colour, -1)
+        cv2.rectangle(out, (x1, y1), (x2, y2), _bgr(COLOURS[det.label]), line_width, cv2.LINE_AA)
+    taken: list[Box] = []
+    for det in detections:
+        (tw, th), base = cv2.getTextSize(det.label, cv2.FONT_HERSHEY_SIMPLEX, scale, weight)
+        pad = max(3, round(th * 0.4))
+        chip_w, chip_h = tw + 2 * pad, th + base + pad
+        x1, y1, x2, _ = det.box.as_list()
+        if (x2 - x1) < 0.45 * chip_w:
+            continue
+        left = min(max(0, x1), max(0, w - chip_w))
+        top = y1 - chip_h if y1 >= chip_h else y1
+        chip = Box(left, top, left + chip_w, top + chip_h)
+        if any(chip.iou(other) > 0 for other in taken):
+            continue
+        taken.append(chip)
+        colour = _bgr(COLOURS[det.label])
+        dark_text = 0.114 * colour[0] + 0.587 * colour[1] + 0.299 * colour[2] > 150
+        cv2.rectangle(out, (left, top), (left + chip_w, top + chip_h), colour, -1)
         cv2.putText(
-            out, label, (x1 + 3, top + th + 2), cv2.FONT_HERSHEY_SIMPLEX, scale,
-            (255, 255, 255), thickness, cv2.LINE_AA,
+            out, det.label, (left + pad, top + pad // 2 + th), cv2.FONT_HERSHEY_SIMPLEX, scale,
+            (25, 25, 25) if dark_text else (255, 255, 255), weight, cv2.LINE_AA,
         )  # fmt: skip
     for line in ctx.text_lines:
         x1, y1, x2, y2 = line.box.as_list()
-        cv2.rectangle(out, (x1, y1), (x2, y2), (255, 255, 255), thickness + 1)
+        cv2.rectangle(out, (x1, y1), (x2, y2), (255, 255, 255), line_width + 1)
         cv2.rectangle(out, (x1, y1), (x2, y2), (40, 40, 40), 1)
     return out
 

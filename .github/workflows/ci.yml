@@ -45,15 +45,15 @@ jobs:
           timeout 60 sh -c 'until curl --silent --fail localhost:8000/health; do sleep 2; done'
       - name: Analyse two sample photos
         run: |
-          curl --silent --fail --request POST "localhost:8000/samples/avenue_traffic?annotated=false" > cars.json
-          curl --silent --fail --request POST "localhost:8000/samples/street_sign_hillside?annotated=false" > sign.json
+          curl --silent --fail --request POST "localhost:8000/samples/sunset_avenue?annotated=false" > cars.json
+          curl --silent --fail --request POST "localhost:8000/samples/country_road_sign?annotated=false" > sign.json
           python3 - <<'PY'
           import json
           cars, sign = (json.load(open(name))["card"] for name in ("cars.json", "sign.json"))
           print(cars["counts"], cars["count_ranges"], cars["privacy"]["redactions"])
           print([line["text"] for line in sign["signs"]])
-          assert cars["privacy"]["anonymised"] and cars["counts"]["car"] >= 5
-          assert any("Laguna" in line["text"] for line in sign["signs"])
+          assert cars["privacy"]["anonymised"] and cars["counts"]["car"] >= 5 and cars["counts"]["taxi"] >= 3
+          assert any("Siverek" in line["text"] for line in sign["signs"])
           PY
       - name: Container log
         if: always()

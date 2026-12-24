@@ -1,48 +1,59 @@
 #!/usr/bin/env python3
-"""Counting accuracy on COCO val2017 street photos, and the count ranges on the scene card.
+"""Counting accuracy on street photos, the taxi rule, and the count ranges on the card.
 
-For every image and class the predicted count (detections at or above the threshold of the
-class) is compared with the number of ground-truth instances. The photos are split in two
-halves by file name. Everything that is chosen (one threshold per class, the count ranges)
-is chosen on the *dev* half; every headline number comes from the *test* half.
+Photos: 1,330 street photos of the Open Images V7 *test* split. The detector was trained on
+Objects365, so none of them is training data. The photos are split in two halves by id.
+Everything that is chosen (one threshold per label, the taxi rule, the count ranges) is
+chosen on the *dev* half; every headline number comes from the *test* half.
 
 Definitions
 -----------
-* pair: one (image, class). Pairs where both the true and the predicted count are zero are
-  ignored, otherwise an easy class that is simply absent would inflate the score.
+* pair: one (photo, label) that a person checked. Open Images does not check every label in
+  every photo; an unchecked label is skipped, because "not marked" does not mean "not there".
+  Labels with a group box ("many cars here") are skipped too: their true count is unknown.
+* Pairs where the true and the predicted count are both zero are ignored.
 * exact: predicted count == true count.  within1: |difference| <= 1.
 * MAE: mean absolute count error.  bias: mean signed error (negative = under-counting).
 * range hit: share of predicted counts whose range on the card holds the true count.
-* (image, class) pairs whose class has a COCO "crowd" region in that image are excluded,
-  because the true count is undefined there; their number is reported.
+* "car" is counted with taxis included, as Open Images does; taxis have their own test.
 
-The first run takes about 20 minutes on 4 CPU cores. Detections are cached next to the
-photos, so later runs take seconds.
-
-YOLOX was trained on COCO train2017; val2017 is the standard held-out split, but it is
-the same photo distribution, so expect lower numbers on your own street photos.
+Detections come from the cache of ``scripts/detect_street.py`` (first run: about 25 minutes
+on 4 CPU cores for all three detectors), so later runs take seconds.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
-import cv2
 import numpy as np
+from detect_street import detect_all
 
 from street_scene.config import CountConfig
 from street_scene.count_ranges import COVERAGE, fit_ranges
-from street_scene.detectors.yolox import YoloxDetector
-from street_scene.models import DETECTOR_MODELS, MODELS, model_path
+from street_scene.labels import TAXI
+from street_scene.taxi import MIN_SHARE
+from street_scene.types import Box
 
-CLASSES = ["person", "car", "bus", "truck", "bicycle", "motorcycle", "traffic light", "stop sign"]
+CLASSES = [
+    "person", "car", "minibus or van", "bus", "truck", "ambulance", "motorcycle", "bicycle",
+    "tram or train", "boat", "traffic light", "traffic sign", "street light", "bin", "cat", "dog",
+]  # fmt: skip
+# what the detector of v0.2 could name (COCO classes)
+SHARED = ["person", "car", "bus", "truck", "motorcycle", "bicycle", "traffic light"]
 PERSON_BUCKETS = [(1, 3, "1-3 people"), (4, 9, "4-9 people"), (10, 10**6, "10+ people")]
-GRID = [round(float(t), 2) for t in np.arange(0.10, 0.75, 0.05)]
-FLOOR = 0.1
+GRID = [round(float(t), 2) for t in np.arange(0.20, 0.75, 0.05)]
+MIN_DEV_PAIRS = 20  # with fewer photos the default threshold stays
+MIN_TAXI_PRECISION = 0.8  # calling a private car a taxi is worse than missing a taxi
+SHARES = [round(float(t), 2) for t in np.arange(0.10, 0.65, 0.05)]
 RANGES_FILE = Path(__file__).resolve().parents[1] / "src/street_scene/data/count_ranges.json"
+
+
+def predicted(rows: list, cls: str, threshold: float) -> int:
+    names = ("car", TAXI) if cls == "car" else (cls,)
+    return sum(1 for label, score, *_ in rows if label in names and score >= threshold)
 
 
 def summarise(pairs: list[tuple[int, int]]) -> dict:
@@ -62,17 +73,14 @@ def summarise(pairs: list[tuple[int, int]]) -> dict:
 
 
 def collect(files, subset, detections, thresholds: dict[str, float]) -> dict[str, list]:
-    """(true, predicted) pairs per class, for all classes together and per crowd size."""
+    """(true, predicted) pairs per label, for all labels together and per crowd size."""
     pairs: dict[str, list[tuple[int, int]]] = defaultdict(list)
     for name in files:
-        entry = subset[name]
-        for cls in CLASSES:
-            if cls in entry["crowd_classes"]:
+        for cls, threshold in thresholds.items():
+            if cls not in subset[name]["counts"]:
                 continue
-            truth = entry["counts"][cls]
-            pred = sum(
-                1 for label, score in detections[name] if label == cls and score >= thresholds[cls]
-            )
+            truth = subset[name]["counts"][cls]
+            pred = predicted(detections[name], cls, threshold)
             if truth == 0 and pred == 0:
                 continue
             pairs[cls].append((truth, pred))
@@ -84,45 +92,29 @@ def collect(files, subset, detections, thresholds: dict[str, float]) -> dict[str
     return pairs
 
 
-def detect_all(kind: str, files: list[str], data_dir: Path, models_dir: Path | None) -> dict:
-    """[label, score] of every detection, from the cache when the model file is the same."""
-    spec = MODELS[DETECTOR_MODELS[kind]]
-    cache = data_dir / f"detections_{Path(spec.filename).stem}.json"
-    if cache.is_file():
-        saved = json.loads(cache.read_text(encoding="utf-8"))
-        if saved["sha256"] == spec.sha256 and set(files) <= set(saved["images"]):
-            return saved["images"]
-    detector = YoloxDetector(model_path(spec.key, models_dir))
-    images = {}
-    for name in files:
-        image = cv2.imread(str(data_dir / "val2017" / name))
-        images[name] = [[d.label, round(d.score, 4)] for d in detector.detect(image, FLOOR)]
-    cache.write_text(json.dumps({"sha256": spec.sha256, "images": images}), encoding="utf-8")
-    return images
-
-
-def tune(files, subset, detections) -> dict[str, float]:
-    """The threshold with the lowest count error, class by class."""
-
-    def error(cls: str, threshold: float) -> float:
-        pairs = collect(files, subset, detections, dict.fromkeys(CLASSES, threshold))[cls]
-        return summarise(pairs).get("mae", 0.0)
-
-    return {cls: min(GRID, key=lambda t, c=cls: error(c, t)) for cls in CLASSES}
+def tune(files, subset, detections, classes, default: float) -> dict[str, float]:
+    """The threshold with the lowest count error, label by label."""
+    chosen = {}
+    for cls in classes:
+        rows = {t: collect(files, subset, detections, {cls: t})[cls] for t in GRID}
+        checked = sum(1 for f in files if subset[f]["counts"].get(cls, 0) > 0)
+        chosen[cls] = (
+            min(GRID, key=lambda t, r=rows: summarise(r[t]).get("mae", 0.0))
+            if checked >= MIN_DEV_PAIRS
+            else default
+        )
+    return chosen
 
 
 def counts(files, subset, detections, cls: str, threshold: float) -> tuple[np.ndarray, np.ndarray]:
-    """Predicted and true count per photo, photos without the class included."""
+    """Predicted and true count per checked photo, photos without the object included."""
     rows = [
-        (
-            sum(1 for lb, s in detections[f] if lb == cls and s >= threshold),
-            subset[f]["counts"][cls],
-        )
+        (predicted(detections[f], cls, threshold), subset[f]["counts"][cls])
         for f in files
-        if cls not in subset[f]["crowd_classes"]
+        if cls in subset[f]["counts"]
     ]
-    predicted, true = np.array(rows).T
-    return predicted, true
+    pred, true = np.array(rows).T
+    return pred, true
 
 
 def check_ranges(files, subset, detections, learned: dict) -> dict:
@@ -156,35 +148,88 @@ def check_ranges(files, subset, detections, learned: dict) -> dict:
     } | {"counts_without_a_range": without}
 
 
+def score(files, subset, detections, thresholds: dict[str, float]) -> dict:
+    pairs = collect(files, subset, detections, thresholds)
+    return {
+        "overall": summarise(pairs["all"]),
+        "by_label": {cls: summarise(pairs[cls]) for cls in thresholds},
+        "person_by_crowd_size": {b[2]: summarise(pairs[b[2]]) for b in PERSON_BUCKETS},
+    }
+
+
+def taxi_rows(files, subset, detections, threshold: float) -> list[tuple[bool, float]]:
+    """(is really a taxi, yellow share) of every detected car that matches a marked car."""
+    rows = []
+    for name in files:
+        marked = [(Box(*b), True) for b in subset[name]["taxis"]]
+        marked += [(Box(*b), False) for b in subset[name]["cars"]]
+        for label, score_, box, share in detections[name]:
+            if label not in ("car", TAXI) or score_ < threshold:
+                continue
+            best = max(marked, key=lambda m: m[0].iou(Box(*box)), default=None)
+            if best is not None and best[0].iou(Box(*box)) >= 0.5:
+                rows.append((best[1], share))
+    return rows
+
+
+def taxi_score(rows: list[tuple[bool, float]], share: float) -> dict:
+    truth = np.array([r[0] for r in rows])
+    said = np.array([r[1] for r in rows]) >= share
+    hit = int((truth & said).sum())
+    precision, recall = hit / max(int(said.sum()), 1), hit / max(int(truth.sum()), 1)
+    return {
+        "taxis": int(truth.sum()),
+        "other_cars": int((~truth).sum()),
+        "precision": round(precision, 4),
+        "recall": round(recall, 4),
+        "f1": round(2 * precision * recall / max(precision + recall, 1e-9), 4),
+    }
+
+
+def choose_share(rows: list[tuple[bool, float]]) -> float:
+    """The most taxis found while four in five cars called a taxi really are one."""
+    good = [t for t in SHARES if taxi_score(rows, t)["precision"] >= MIN_TAXI_PRECISION]
+    return max(good, key=lambda t: taxi_score(rows, t)["recall"])
+
+
+def turkey_taxi_rows(turkey, detections, threshold: float) -> list[tuple[bool, float]]:
+    return [
+        (any(Box(*b).iou(Box(*box)) >= 0.8 for b in photo["taxis"]), share)
+        for name, photo in turkey.items()
+        for label, score_, box, share in detections[name]
+        if label in ("car", TAXI) and score_ >= threshold
+    ]
+
+
 def make_figure(report: dict, path: Path) -> None:
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    old, new = (report["people_all_photos"][v] for v in ("v0.1", "v0.2"))
-    fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.9))
-    buckets = [b[2] for b in PERSON_BUCKETS]
-    x = np.arange(len(buckets))
-    for offset, rows, label, colour in (
-        (-0.2, old, "v0.1 (YOLOX-s)", "#9aa7b4"),
-        (0.2, new, "v0.2 (YOLOX-l)", "#1f6f8b"),
-    ):
-        values = [rows[b]["mae"] for b in buckets]
-        bars = axes[0].bar(x + offset, values, 0.38, color=colour, label=label)
-        axes[0].bar_label(bars, fmt="%.1f", fontsize=9)
-    axes[0].set_xticks(x, [f"{b}\n({new[b]['n']} photos)" for b in buckets])
-    axes[0].set_ylabel("people miscounted per photo (MAE)")
-    axes[0].set_title("People, by how many are in the photo")
-    axes[0].legend(frameon=False, fontsize=9)
+    old = report["baseline_v0_2"]["test"]["by_label"]
+    new = report["detectors"]["accurate"]["test"]["by_label"]
+    labels = sorted((c for c in new if new[c]["n"] >= 5), key=lambda c: new[c]["mae"])
+    fig, axes = plt.subplots(1, 2, figsize=(11.5, 5.2), width_ratios=[1.35, 1])
+    y = np.arange(len(labels))
+    axes[0].barh(y, [new[c]["mae"] for c in labels], 0.62, color="#1f6f8b", label="v0.3 (D-FINE-L)")
+    known = [i for i, c in enumerate(labels) if c in old]
+    axes[0].plot(
+        [old[labels[i]]["mae"] for i in known], known, "D", color="#d9822b", ms=7,
+        label="v0.2 (YOLOX-l)",
+    )  # fmt: skip
+    axes[0].set_yticks(y, [f"{c} ({new[c]['n']})" for c in labels])
+    axes[0].set_xlabel("average miscount per photo, lower is better")
+    axes[0].set_title("Count error by label (photos in brackets)", loc="left")
+    axes[0].legend(frameon=False, loc="lower right")
     ranges = np.array(report["person_ranges"])
     pred = np.arange(len(ranges))
     axes[1].fill_between(pred, ranges[:, 0], ranges[:, 1], color="#1f6f8b", alpha=0.25, step="mid")
     axes[1].plot(pred, pred, color="#1f6f8b")
     axes[1].set_xlabel("people counted")
     axes[1].set_ylabel("people really there")
-    axes[1].set_xticks(range(0, len(ranges), 2))
-    axes[1].set_title("Range shown on the card (learned on dev photos)")
+    axes[1].xaxis.get_major_locator().set_params(integer=True)
+    axes[1].set_title("Range shown on the card for people", loc="left")
     for ax in axes:
         ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
@@ -195,45 +240,30 @@ def make_figure(report: dict, path: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--data-dir", type=Path, default=Path("data/coco"))
+    parser.add_argument("--data-dir", type=Path, default=Path("data/openimages"))
     parser.add_argument("--models-dir", type=Path, default=None)
     parser.add_argument("--out", type=Path, default=Path("reports/counting_eval.json"))
     args = parser.parse_args()
-    subset_path = args.data_dir / "street_subset.json"
-    if not subset_path.is_file():
+    if not (args.data_dir / "street.json").is_file():
         raise SystemExit("benchmark data missing: run python scripts/download_data.py first")
-    subset = json.loads(subset_path.read_text(encoding="utf-8"))
+    subset = json.loads((args.data_dir / "street.json").read_text(encoding="utf-8"))
+    turkey = json.loads((args.data_dir / "turkey.json").read_text(encoding="utf-8"))
     files = sorted(subset)
     dev, test = files[0::2], files[1::2]
     config = CountConfig()
     in_use = {cls: config.threshold(cls) for cls in CLASSES}
 
-    def people(detections, threshold: float) -> dict:
-        # Both versions count people at the same threshold, so nothing was tuned between them
-        # and all photos can be used: crowds are rare, the test half alone has about 30.
-        pairs = collect(files, subset, detections, {**in_use, "person": threshold})
-        return {b[2]: summarise(pairs[b[2]]) for b in PERSON_BUCKETS}
-
-    def score(detections, thresholds) -> dict:
-        pairs = collect(test, subset, detections, thresholds)
-        return {
-            "overall": summarise(pairs["all"]),
-            "by_class": {cls: summarise(pairs[cls]) for cls in CLASSES},
-            "person_by_crowd_size": {b[2]: summarise(pairs[b[2]]) for b in PERSON_BUCKETS},
-        }
-
     report: dict = {
-        "dataset": "COCO val2017, images with at least one of: car, bus, truck, traffic "
-        "light, bicycle, motorcycle, stop sign",
-        "images": {"dev": len(dev), "test": len(test)},
-        "crowd_pairs_excluded": sum(len(subset[name]["crowd_classes"]) for name in test),
+        "dataset": "Open Images V7 test split, street photos; only labels checked by a person",
+        "images": {"dev": len(dev), "test": len(test), "turkey": len(turkey)},
+        "labels_with_group_boxes_skipped": sum(len(subset[f]["unclear"]) for f in test),
         "thresholds_in_use": in_use,
         "range_target": COVERAGE,
         "detectors": {},
     }
     learned: dict = {"coverage": COVERAGE, "learned_on": f"{len(dev)} dev photos", "detectors": {}}
-    for kind in DETECTOR_MODELS:
-        detections = detect_all(kind, files, args.data_dir, args.models_dir)
+    for kind in ("accurate", "fast"):
+        detections = detect_all(kind, [*files, *turkey], args.data_dir, args.models_dir)
         entry = {
             cls: {
                 "threshold": in_use[cls],
@@ -243,30 +273,55 @@ def main() -> None:
         }
         learned["detectors"][kind] = entry
         report["detectors"][kind] = {
-            "model": MODELS[DETECTOR_MODELS[kind]].filename,
-            "dev_chosen_thresholds": tune(dev, subset, detections),
-            "test": score(detections, in_use),
+            "dev_chosen_thresholds": tune(dev, subset, detections, CLASSES, config.score),
+            "test": score(test, subset, detections, in_use),
+            "test_shared_labels": score(test, subset, detections, {c: in_use[c] for c in SHARED})[
+                "overall"
+            ],
             "ranges_on_test": check_ranges(test, subset, detections, entry),
         }
         if kind == "accurate":
-            report["people_all_photos"] = {"v0.2": people(detections, in_use["person"])}
-        else:
-            report["people_all_photos"]["v0.1"] = people(detections, 0.25)
-            report["baseline_v0_1"] = score(detections, dict.fromkeys(CLASSES, 0.25))
+            rows = taxi_rows(dev, subset, detections, in_use["car"])
+            report["taxi"] = {
+                "share_in_use": MIN_SHARE,
+                "dev_chosen_share": choose_share(rows),
+                "dev": {str(t): taxi_score(rows, t) for t in SHARES},
+                "test": taxi_score(taxi_rows(test, subset, detections, in_use["car"]), MIN_SHARE),
+                "turkey": taxi_score(
+                    turkey_taxi_rows(turkey, detections, in_use["car"]), MIN_SHARE
+                ),
+            }
+            seen = Counter(
+                TAXI
+                if label in ("car", TAXI) and share >= MIN_SHARE
+                else label.replace(TAXI, "car")
+                for f in turkey
+                for label, score_, _, share in detections[f]
+                if score_ >= config.threshold(label)
+            )
+            report["turkey_objects_found"] = dict(seen.most_common())
+    old = detect_all("yolox", files, args.data_dir, args.models_dir)
+    # The old detector gets the same treatment: its thresholds are chosen on the dev half too.
+    old_thresholds = tune(dev, subset, old, SHARED, config.score)
+    report["baseline_v0_2"] = {
+        "model": "YOLOX-l (COCO)",
+        "thresholds": old_thresholds,
+        "test": score(test, subset, old, old_thresholds),
+    }
     report["person_ranges"] = learned["detectors"]["accurate"]["person"]["ranges"]
     RANGES_FILE.write_text(json.dumps(learned) + "\n", encoding="utf-8")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2), encoding="utf-8")
     make_figure(report, args.out.parent / "figures" / "counting.png")
-    print("v0.1 baseline   ", report["baseline_v0_1"]["overall"])
+    print("v0.2, 7 shared labels", report["baseline_v0_2"]["test"]["overall"])
     for kind, rows in report["detectors"].items():
-        print(f"{kind:<16}", rows["test"]["overall"], "| ranges", rows["ranges_on_test"]["all"])
-        for bucket, row in rows["test"]["person_by_crowd_size"].items():
-            print(f"    {bucket}: {row}")
-        for key, row in rows["ranges_on_test"].items():
-            print(f"    range {key}: {row}")
-        if rows["dev_chosen_thresholds"] != in_use:
-            print(f"    note: dev would choose {rows['dev_chosen_thresholds']}")
+        print(f"{kind}, 7 shared labels ", rows["test_shared_labels"])
+        print(f"{kind}, all labels      ", rows["test"]["overall"], rows["ranges_on_test"]["all"])
+        changed = {c: t for c, t in rows["dev_chosen_thresholds"].items() if t != in_use[c]}
+        if changed:
+            print(f"    note: dev would choose {changed}")
+    print("taxi", report["taxi"]["test"], report["taxi"]["turkey"])
+    print("taxi share: dev would choose", report["taxi"]["dev_chosen_share"])
     print(f"wrote {args.out} and {RANGES_FILE}")
 
 

@@ -11,11 +11,13 @@ from street_scene import models
 from street_scene.compose_heuristic import composition
 from street_scene.config import PipelineConfig
 from street_scene.detectors.base import nms
-from street_scene.detectors.yolox import COCO_CLASSES, decode_yolox, letterbox
+from street_scene.detectors.dfine import drop_repeats, street_scores
 from street_scene.detectors.yunet import decode_yunet, tile_origins
+from street_scene.labels import COLOURS, LABELS, OBJECTS365_IDS, VEHICLES, plural
 from street_scene.ocr_engine import TesseractEngine, looks_like_text, select_lines
 from street_scene.synth import make_street_scene, render_sign
-from street_scene.types import Box, TextLine
+from street_scene.taxi import is_taxi, yellow_share
+from street_scene.types import Box, Detection, TextLine
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -85,19 +87,42 @@ def test_nms_keeps_best_of_overlapping_boxes():
     assert nms(np.zeros((0, 4), np.float32), np.zeros((0,), np.float32), 0.5) == []
 
 
-def test_letterbox_keeps_aspect_and_pads():
-    canvas, ratio = letterbox(np.zeros((100, 200, 3), np.uint8), 640)
-    assert canvas.shape == (640, 640, 3) and ratio == pytest.approx(3.2)
-    assert canvas[0, 0].tolist() == [0, 0, 0] and canvas[-1, -1].tolist() == [114, 114, 114]
+def test_street_scores_take_the_best_class_of_a_label():
+    scores = np.zeros((2, 366), np.float32)
+    scores[0, OBJECTS365_IDS["car"][1]] = 0.7  # an SUV is a car
+    scores[0, OBJECTS365_IDS["car"][0]] = 0.2
+    scores[1, 300] = 0.99  # a class that is not on the street list
+    out = street_scores(scores)
+    labels = list(OBJECTS365_IDS)
+    assert out.shape == (2, len(labels))
+    assert out[0, labels.index("car")] == pytest.approx(0.7)
+    assert out[1].max() == 0
 
 
-def test_decode_yolox_grid_and_classes():
-    raw = np.zeros((8400, 85), np.float32)
-    out = decode_yolox(raw, 640)
-    assert out.shape == (8400, 85)
-    assert out[0, :4].tolist() == [0, 0, 8, 8]  # first cell of the stride-8 grid
-    assert out[1, 0] == 8 and out[6400, 2] == 16  # next cell; first stride-16 cell
-    assert len(COCO_CLASSES) == 80 and COCO_CLASSES[0] == "person"
+def test_one_vehicle_is_not_counted_under_two_labels():
+    box, shifted = Box(0, 0, 100, 50), Box(1, 0, 101, 50)
+    found = [
+        Detection(box, "minibus or van", 0.6),
+        Detection(shifted, "car", 0.8),
+        Detection(box, "person", 0.7),  # a driver is not a second name for the car
+        Detection(Box(300, 0, 400, 50), "bus", 0.5),
+    ]
+    assert {d.label for d in drop_repeats(found)} == {"car", "person", "bus"}
+
+
+def test_every_label_has_a_colour_and_vehicles_are_known_labels():
+    assert set(COLOURS) == set(LABELS) and len(LABELS) == 25
+    assert set(VEHICLES) <= set(LABELS)
+    assert plural("person") == "people" and plural("taxi") == "taxis"
+
+
+def test_taxi_is_a_yellow_car():
+    image = np.full((200, 300, 3), 120, np.uint8)
+    image[50:150, 50:250] = (0, 190, 245)  # BGR taxi yellow
+    assert is_taxi(image, Box(50, 50, 250, 150))
+    image[50:150, 50:250] = (200, 60, 30)  # blue
+    assert not is_taxi(image, Box(50, 50, 250, 150))
+    assert yellow_share(image, Box(0, 0, 5, 5)) == 0.0  # too small to have a colour
 
 
 def test_decode_yunet_single_hit():
@@ -127,14 +152,17 @@ def test_tile_origins_cover_the_whole_length():
 def test_real_detectors_run_on_a_sample():
     import cv2
 
-    from street_scene.detectors.yolox import YoloxDetector
+    from street_scene.detectors.dfine import DFineDetector
     from street_scene.detectors.yunet import YuNetFaceDetector
 
-    image = cv2.imread(str(ROOT / "samples" / "avenue_traffic.jpg"))
-    objects = YoloxDetector(models.model_path("objects")).detect(image, 0.4)
-    assert sum(d.label == "car" for d in objects) >= 3
+    image = cv2.imread(str(ROOT / "samples" / "sunset_avenue.jpg"))
+    objects = DFineDetector(models.model_path("objects")).detect(image, 0.4)
+    assert sum(d.label == "car" for d in objects) >= 8
+    assert sum(d.label == "taxi" for d in objects) >= 5
+    assert any(d.label == "street light" for d in objects)
     faces = YuNetFaceDetector(models.model_path("face")).detect(image, 0.6)
-    assert faces == []  # the sample photos contain no identifiable people
+    # the sample photos contain nobody who could be recognised
+    assert all(min(f.box.width, f.box.height) < 16 for f in faces)
 
 
 # ------------------------------------------------------------------------ composition

@@ -37,7 +37,7 @@ def test_full_run_produces_a_complete_card(scene, stub_pipeline):
     ctx = pipeline.run(scene.image, "scene.png")
     card = ctx.card
     assert json.loads(json.dumps(card)) == card  # JSON-serialisable
-    assert card["schema_version"] == "1.1" and card["source"] == "scene.png"
+    assert card["schema_version"] == "1.2" and card["source"] == "scene.png"
     assert card["image"] == {"width": 640, "height": 480}
     assert card["privacy"]["anonymised"] is True
     assert card["privacy"]["mode"] == "default"
@@ -97,17 +97,17 @@ def test_object_detector_runs_once_and_count_reuses_it(scene, stub_pipeline):
 def test_each_class_has_its_own_threshold():
     box = Box(0, 0, 1, 1)
     detections = [
-        Detection(box, "person", 0.3),
-        Detection(box, "car", 0.3),
-        Detection(box, "car", 0.4),
+        Detection(box, "person", 0.55),
+        Detection(box, "car", 0.55),
+        Detection(box, "car", 0.65),
         Detection(box, "zebra", 0.99),
-        Detection(box, "dog", 0.3),
+        Detection(box, "flag", 0.55),
     ]
     cfg = CountConfig()
     assert [(d.label, d.score) for d in countable(detections, cfg)] == [
-        ("person", 0.3),
-        ("car", 0.4),
-        ("dog", 0.3),  # not tuned: falls back to the general threshold
+        ("person", 0.55),
+        ("car", 0.65),
+        ("flag", 0.55),  # not tuned: falls back to the general threshold
     ]
     assert cfg.lowest_threshold == min(cfg.class_scores.values())
     cfg.classes = ["car"]

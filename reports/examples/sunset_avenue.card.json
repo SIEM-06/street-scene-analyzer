@@ -1,0 +1,417 @@
+{
+  "schema_version": "1.2",
+  "tool": "street-scene-analyzer 0.3.0",
+  "source": "sunset_avenue.jpg",
+  "image": {
+    "width": 1024,
+    "height": 682
+  },
+  "privacy": {
+    "anonymised": true,
+    "mode": "default",
+    "method": "blur",
+    "redactions": {
+      "face": 3,
+      "head_fallback": 18,
+      "plate_band": 37
+    },
+    "redacted_area_fraction": 0.0572,
+    "note": "Blurring is best-effort and not a legal anonymisation guarantee."
+  },
+  "enhancement": {
+    "diagnostics": {
+      "mean_luma": 0.5027,
+      "spread": 0.8902,
+      "haze": 0.0118,
+      "noise_sigma": 0.4942,
+      "cast": 0.2874
+    },
+    "applied": []
+  },
+  "counts": {
+    "person": 3,
+    "car": 11,
+    "taxi": 8,
+    "bus": 1,
+    "street light": 12
+  },
+  "count_ranges": {
+    "person": [
+      2,
+      4
+    ],
+    "bus": [
+      1,
+      1
+    ]
+  },
+  "objects": [
+    {
+      "label": "car",
+      "score": 0.916,
+      "box": [
+        486,
+        585,
+        582,
+        654
+      ]
+    },
+    {
+      "label": "street light",
+      "score": 0.914,
+      "box": [
+        356,
+        205,
+        396,
+        609
+      ]
+    },
+    {
+      "label": "taxi",
+      "score": 0.889,
+      "box": [
+        792,
+        548,
+        865,
+        601
+      ]
+    },
+    {
+      "label": "street light",
+      "score": 0.875,
+      "box": [
+        573,
+        257,
+        605,
+        537
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.857,
+      "box": [
+        963,
+        561,
+        1024,
+        619
+      ]
+    },
+    {
+      "label": "street light",
+      "score": 0.847,
+      "box": [
+        283,
+        280,
+        307,
+        489
+      ]
+    },
+    {
+      "label": "bus",
+      "score": 0.844,
+      "box": [
+        197,
+        441,
+        259,
+        496
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.839,
+      "box": [
+        808,
+        519,
+        885,
+        562
+      ]
+    },
+    {
+      "label": "taxi",
+      "score": 0.832,
+      "box": [
+        859,
+        498,
+        901,
+        532
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.814,
+      "box": [
+        705,
+        507,
+        757,
+        543
+      ]
+    },
+    {
+      "label": "taxi",
+      "score": 0.801,
+      "box": [
+        760,
+        466,
+        795,
+        493
+      ]
+    },
+    {
+      "label": "taxi",
+      "score": 0.768,
+      "box": [
+        734,
+        459,
+        767,
+        485
+      ]
+    },
+    {
+      "label": "taxi",
+      "score": 0.746,
+      "box": [
+        739,
+        497,
+        782,
+        532
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.725,
+      "box": [
+        255,
+        443,
+        277,
+        461
+      ]
+    },
+    {
+      "label": "street light",
+      "score": 0.723,
+      "box": [
+        468,
+        214,
+        493,
+        297
+      ]
+    },
+    {
+      "label": "taxi",
+      "score": 0.713,
+      "box": [
+        835,
+        484,
+        873,
+        513
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.704,
+      "box": [
+        912,
+        485,
+        951,
+        514
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.704,
+      "box": [
+        151,
+        493,
+        193,
+        519
+      ]
+    },
+    {
+      "label": "taxi",
+      "score": 0.695,
+      "box": [
+        893,
+        474,
+        927,
+        500
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.694,
+      "box": [
+        684,
+        528,
+        746,
+        578
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.674,
+      "box": [
+        278,
+        449,
+        315,
+        470
+      ]
+    },
+    {
+      "label": "street light",
+      "score": 0.658,
+      "box": [
+        756,
+        326,
+        771,
+        459
+      ]
+    },
+    {
+      "label": "person",
+      "score": 0.646,
+      "box": [
+        56,
+        480,
+        69,
+        514
+      ]
+    },
+    {
+      "label": "street light",
+      "score": 0.646,
+      "box": [
+        825,
+        321,
+        855,
+        464
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.642,
+      "box": [
+        965,
+        535,
+        1024,
+        577
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.638,
+      "box": [
+        830,
+        476,
+        865,
+        503
+      ]
+    },
+    {
+      "label": "taxi",
+      "score": 0.633,
+      "box": [
+        988,
+        441,
+        1007,
+        458
+      ]
+    },
+    {
+      "label": "street light",
+      "score": 0.631,
+      "box": [
+        66,
+        242,
+        105,
+        561
+      ]
+    },
+    {
+      "label": "street light",
+      "score": 0.629,
+      "box": [
+        937,
+        307,
+        970,
+        479
+      ]
+    },
+    {
+      "label": "person",
+      "score": 0.621,
+      "box": [
+        48,
+        486,
+        59,
+        518
+      ]
+    },
+    {
+      "label": "street light",
+      "score": 0.593,
+      "box": [
+        981,
+        320,
+        1018,
+        473
+      ]
+    },
+    {
+      "label": "person",
+      "score": 0.588,
+      "box": [
+        970,
+        494,
+        984,
+        533
+      ]
+    },
+    {
+      "label": "street light",
+      "score": 0.533,
+      "box": [
+        682,
+        310,
+        705,
+        505
+      ]
+    },
+    {
+      "label": "street light",
+      "score": 0.516,
+      "box": [
+        684,
+        311,
+        704,
+        437
+      ]
+    },
+    {
+      "label": "street light",
+      "score": 0.503,
+      "box": [
+        937,
+        307,
+        962,
+        434
+      ]
+    }
+  ],
+  "composition": {
+    "method": "colour-position heuristic (not semantic segmentation)",
+    "sky_fraction": 0.3482,
+    "vegetation_fraction": 0.0296,
+    "other_fraction": 0.6222
+  },
+  "signs": [],
+  "timings_ms": {
+    "enhance": 61.04,
+    "anonymise": 324.62,
+    "count": 0.07,
+    "compose": 5.39,
+    "ocr": 733.22,
+    "card": 2.55,
+    "total": 1126.89
+  },
+  "warnings": []
+}

@@ -11,11 +11,10 @@ from __future__ import annotations
 import numpy as np
 
 from street_scene.config import AnonymiseConfig
+from street_scene.labels import VEHICLES
 from street_scene.redact import head_band, lower_band, obfuscate, plate_candidates
 from street_scene.stages.base import Stage, register_stage
 from street_scene.types import Detection, Redaction, SceneContext
-
-VEHICLE_LABELS = ("car", "bus", "truck", "motorcycle")
 
 
 def plan_redactions(
@@ -51,9 +50,7 @@ def plan_redactions(
             )
 
     if cfg.plates != "off":
-        vehicles = [
-            d for d in detections if d.label in VEHICLE_LABELS and d.score >= cfg.vehicle_score
-        ]
+        vehicles = [d for d in detections if d.label in VEHICLES and d.score >= cfg.vehicle_score]
         for vehicle in vehicles:
             candidates = plate_candidates(image, vehicle.box) if "heuristic" in cfg.plates else []
             redactions.extend(Redaction(c.expand(0.15), "plate") for c in candidates)

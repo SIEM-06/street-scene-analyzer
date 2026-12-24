@@ -24,9 +24,10 @@
   .stage:has(img[hidden]) { min-height:300px; }
   .stage img { width:100%; max-height:66vh; object-fit:contain; display:block; }
   .stage svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-  .stage rect { fill:none; stroke:#fff; vector-effect:non-scaling-stroke; stroke-width:2; }
-  .stage rect.dim { stroke:rgb(255 255 255 / .18); }
-  .stage rect.hot { stroke:var(--lamp); stroke-width:3; }
+  .stage rect { fill:none; stroke:#fff; vector-effect:non-scaling-stroke; stroke-width:2.5; }
+  .stage .dim { opacity:.12; } .stage rect.hot { stroke-width:4; }
+  #tags { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+  #tags span { position:absolute; white-space:nowrap; padding:1px 7px 2px; font-size:13px; font-weight:600; line-height:1.35; color:#fff; border-radius:3px 3px 3px 0; }
   .stage rect.text { stroke:#7fd1ff; stroke-dasharray:5 4; }
   .stage.busy img { opacity:.35; }
   .status { position:absolute; left:0; bottom:0; margin:0; padding:9px 14px; line-height:1.4; background:rgb(20 24 22 / .86); color:#fff; font-size:15px; max-width:100%; }
@@ -37,6 +38,7 @@
   .signs b { font-size:36px; line-height:1; font-variant-numeric:tabular-nums; grid-row:1 / 3; }
   .signs i { font-style:normal; font-weight:600; line-height:1.25; }
   .signs small { font-size:14px; line-height:1.25; color:#d5e3f6; }
+  .signs i::before { content:""; display:inline-block; width:12px; height:12px; margin-right:7px; border-radius:3px; border:1.5px solid #fff; background:var(--c); vertical-align:-1px; }
   .signs button[aria-pressed=true] { background:var(--lamp); color:var(--ink); }
   .signs button[aria-pressed=true] > span { border-color:var(--ink); } .signs button[aria-pressed=true] small { color:var(--ink); }
   .note { margin:6px 0 24px; color:var(--soft); font-size:15px; max-width:80ch; }
@@ -59,9 +61,9 @@
   <p class="lead">Faces and number plates are blurred first. Counting and sign reading only ever see the blurred photo.</p>
   <div class="strip" id="strip"><label class="own"><span>Add your own street photo</span><input id="file" type="file" accept="image/jpeg,image/png,image/webp"></label></div>
   <label class="strict"><input id="strict" type="checkbox"> Strict: blur the whole person when no clear face is found</label>
-  <div class="stage" id="stage"><img id="image" alt="" hidden><svg id="boxes" aria-hidden="true"></svg><p class="status" id="status" role="status">Pick a photo to start.</p></div>
+  <div class="stage" id="stage"><img id="image" alt="" hidden><svg id="boxes" aria-hidden="true"></svg><div id="tags" aria-hidden="true"></div><p class="status" id="status" role="status">Pick a photo to start.</p></div>
   <div class="signs" id="signs"></div>
-  <p class="note" id="note" hidden>The smaller number is the range that held the true count in about 8 of 10 test photos; tiny objects far away in a large photo are still missed. Select a sign to find those objects in the photo.</p>
+  <p class="note" id="note" hidden>The likely range held the true count in about 9 of 10 test photos. Small objects far away are often missed. Select a sign to find those objects in the photo.</p>
   <div class="facts" id="facts" hidden>
     <section><h2>Hidden for privacy</h2><div id="privacy"></div></section>
     <section><h2>Text on signs</h2><div id="text"></div></section>
@@ -72,22 +74,34 @@
 </div>
 <script>
 const $ = (id) => document.getElementById(id), SVG = "http://www.w3.org/2000/svg";
-const PLURAL = { person:"people", bus:"buses", bench:"benches" };
 const KIND = { face:["face", "faces"], head_fallback:["head without a clear face", "heads without a clear face"], person_strict:["whole person", "whole people"], plate:["number plate", "number plates"], plate_band:["vehicle, across the plate area", "vehicles, across the plate area"] };
-let latest = 0, again = null, chosen = null;
+let latest = 0, again = null, chosen = null, LABELS = {}, shown = null;
 function el(tag, text, cls) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
 
 function highlight(label) {
   chosen = chosen === label ? null : label;
   document.querySelectorAll("#signs button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.label === chosen));
   document.querySelectorAll("#boxes rect[data-label]").forEach((r) => r.setAttribute("class", !chosen ? "" : r.dataset.label === chosen ? "hot" : "dim"));
+  drawTags();
+}
+function drawTags() { // names on the photo: big objects first, never one on top of another
+  const box = $("tags"); box.replaceChildren(); if (!shown) return;
+  const W = box.clientWidth, H = box.clientHeight, { width, height } = shown.image, k = Math.min(W / width, H / height);
+  const ox = (W - width * k) / 2, oy = (H - height * k) / 2, taken = [], size = ([a, b, c, d]) => (c - a) * (d - b);
+  for (const o of [...shown.objects].sort((a, b) => size(b.box) - size(a.box))) {
+    if (chosen && o.label !== chosen) continue;
+    const t = el("span", o.label); t.style.background = LABELS[o.label].colour; if (o.label === "taxi") t.style.color = "#1d211f"; box.append(t);
+    const w = t.offsetWidth, h = t.offsetHeight, x = Math.max(0, Math.min(W - w, ox + o.box[0] * k - 1)); let y = oy + o.box[1] * k - h; if (y < 0) y = oy + o.box[1] * k;
+    if ((o.box[2] - o.box[0]) * k < .45 * w || taken.some((q) => x < q[0] + q[2] && q[0] < x + w && y < q[1] + q[3] && q[1] < y + h)) { t.remove(); continue; }
+    t.style.left = x + "px"; t.style.top = y + "px"; taken.push([x, y, w, h]);
+  }
 }
 function drawBoxes(card) {
   const svg = $("boxes"); svg.replaceChildren(); svg.setAttribute("viewBox", `0 0 ${card.image.width} ${card.image.height}`);
   const add = ([x1, y1, x2, y2], label) => {
     const r = document.createElementNS(SVG, "rect");
     r.setAttribute("x", x1); r.setAttribute("y", y1); r.setAttribute("width", x2 - x1); r.setAttribute("height", y2 - y1);
-    if (label) r.dataset.label = label; else r.setAttribute("class", "text");
+    if (label) { r.dataset.label = label; r.style.stroke = LABELS[label].colour; } else r.setAttribute("class", "text");
     svg.append(r);
   };
   card.objects.forEach((o) => add(o.box, o.label)); card.signs.forEach((s) => add(s.box));
@@ -96,14 +110,14 @@ function show(body) {
   const card = body.card, img = $("image");
   img.hidden = false; img.src = "data:image/jpeg;base64," + body.image_jpeg_base64;
   img.alt = "Blurred photo with " + (Object.entries(card.counts).map(([k, v]) => v + " " + k).join(", ") || "nothing counted");
-  chosen = null; drawBoxes(card);
+  chosen = null; shown = card; drawBoxes(card); drawTags();
   $("signs").replaceChildren(...Object.entries(card.counts).map(([label, n]) => {
-    const b = el("button"), s = el("span"), range = card.count_ranges[label]; b.type = "button"; b.dataset.label = label; b.setAttribute("aria-pressed", "false");
-    s.append(el("b", n), el("i", n === 1 ? label : PLURAL[label] || label + "s"), el("small", !range ? "no range known" : range[0] === range[1] ? "rarely off" : `likely ${range[0]} to ${range[1]}`));
+    const b = el("button"), s = el("span"), range = card.count_ranges[label]; b.type = "button"; b.dataset.label = label; b.setAttribute("aria-pressed", "false"); b.style.setProperty("--c", LABELS[label].colour);
+    s.append(el("b", n), el("i", n === 1 ? label : LABELS[label].plural), el("small", !range ? "no range known" : range[0] === range[1] ? "rarely off" : `likely ${range[0]} to ${range[1]}`));
     b.append(s); b.onclick = () => highlight(label); return b;
   }));
   const counted = Object.keys(card.counts).length; $("note").hidden = !counted;
-  if (!counted) $("signs").append(el("p", "No people, vehicles or signals found in this photo."));
+  if (!counted) $("signs").append(el("p", "No people, vehicles or street objects found in this photo."));
   const p = card.privacy, kinds = Object.entries(p.redactions);
   $("privacy").replaceChildren(...(kinds.length ? kinds.map(([k, v]) => el("p", v + " " + (KIND[k] || [k, k])[v === 1 ? 0 : 1])) : [el("p", "No face or vehicle found to blur.")]),
     el("p", (100 * p.redacted_area_fraction).toFixed(1) + "% of the photo is blurred.", "muted"));
@@ -130,13 +144,15 @@ async function analyse(url, options, button, credit) {
 }
 $("file").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) analyse("/analyze", { body:f, headers:{ "Content-Type":f.type || "application/octet-stream" } }, null, ""); e.target.value = ""; });
 $("strict").addEventListener("change", () => again && again());
-fetch("/samples").then((r) => r.json()).then((items) => {
+addEventListener("resize", drawTags); $("image").addEventListener("load", drawTags);
+Promise.all(["/labels", "/samples"].map((u) => fetch(u).then((r) => r.json()))).then(([labels, items]) => {
+  LABELS = labels;
   const own = $("strip").firstElementChild;
   for (const s of items) {
     const b = el("button"), img = el("img"); b.type = "button"; b.setAttribute("aria-pressed", "false"); img.src = "data:image/jpeg;base64," + s.thumbnail_jpeg_base64; img.alt = "Sample photo: " + s.name.replaceAll("_", " ");
     b.append(img); b.onclick = () => analyse("/samples/" + s.name, {}, b, s.credit); $("strip").insertBefore(b, own);
   }
-  const first = [...$("strip").querySelectorAll("button")].find((b) => b.firstChild.alt.includes("avenue")) || $("strip").querySelector("button");
+  const first = $("strip").querySelector("button");
   if (first) first.click();
 });
 </script>

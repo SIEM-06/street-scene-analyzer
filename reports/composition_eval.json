@@ -3,36 +3,41 @@
   "warning": "Synthetic drawn scenes only. Not validated on real photographs.",
   "synthetic": {
     "scenes": 200,
-    "sky_fraction_mae": 0.0163,
-    "vegetation_fraction_mae": 0.0272,
-    "sky_iou": 0.9287,
-    "vegetation_iou": 0.6228
+    "sky_fraction_mae": 0.0152,
+    "vegetation_fraction_mae": 0.0258,
+    "sky_iou": 0.9131,
+    "vegetation_iou": 0.6322
   },
   "sample_photos_no_ground_truth": {
-    "avenue_traffic.jpg": {
-      "sky_fraction": 0.2979,
-      "vegetation_fraction": 0.0897,
-      "other_fraction": 0.6123
+    "aqueduct_traffic.jpg": {
+      "sky_fraction": 0.0533,
+      "vegetation_fraction": 0.0018,
+      "other_fraction": 0.9449
     },
-    "bicycle_signal.jpg": {
-      "sky_fraction": 0.1995,
-      "vegetation_fraction": 0.0999,
-      "other_fraction": 0.7006
+    "coastal_highway.jpg": {
+      "sky_fraction": 0.0,
+      "vegetation_fraction": 0.4538,
+      "other_fraction": 0.5462
     },
-    "rural_road_truck.jpg": {
-      "sky_fraction": 0.1331,
-      "vegetation_fraction": 0.1203,
-      "other_fraction": 0.7466
+    "country_road_sign.jpg": {
+      "sky_fraction": 0.6389,
+      "vegetation_fraction": 0.0108,
+      "other_fraction": 0.3503
     },
-    "signal_and_sign.jpg": {
-      "sky_fraction": 0.0123,
-      "vegetation_fraction": 0.1608,
-      "other_fraction": 0.8269
+    "highway_signs.jpg": {
+      "sky_fraction": 0.0177,
+      "vegetation_fraction": 0.0248,
+      "other_fraction": 0.9574
     },
-    "street_sign_hillside.jpg": {
-      "sky_fraction": 0.1314,
-      "vegetation_fraction": 0.0215,
-      "other_fraction": 0.8472
+    "hill_street.jpg": {
+      "sky_fraction": 0.2258,
+      "vegetation_fraction": 0.0017,
+      "other_fraction": 0.7725
+    },
+    "sunset_avenue.jpg": {
+      "sky_fraction": 0.3482,
+      "vegetation_fraction": 0.0295,
+      "other_fraction": 0.6223
     }
   }
 }

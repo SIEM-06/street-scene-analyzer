@@ -4,11 +4,15 @@ Privacy-first street image analytics: a street photo is anonymised first (faces,
 licence plates), and only then counted, described and read. The output is an anonymised,
 annotated image and a JSON "scene card".
 
-![The page: an anonymised street photo with counts shown as road signs, each with a likely range](docs/images/app.png)
+![The page: an anonymised Istanbul street photo with coloured, named boxes and the counts shown as road signs, each with a likely range](docs/images/app.png)
 
-*Photo: Daniel Oines, CC BY 2.0. The lower part of every detected vehicle is blurred before
-anything is counted, and every count comes with the range the true number probably lies in.
-See [ATTRIBUTION.md](ATTRIBUTION.md).*
+*Photo: Maya-Anaïs Yataghène, CC BY 2.0. Heads and the lower part of every detected vehicle are
+blurred before anything is counted, and every count comes with the range the true number
+probably lies in. See [ATTRIBUTION.md](ATTRIBUTION.md).*
+
+It names 25 things found on a street: person, car, taxi, minibus or van, bus, truck, ambulance,
+motorcycle, bicycle, scooter, tram or train, boat, traffic light, traffic sign, street light,
+traffic cone, bin, bench, flag, awning, umbrella, stroller, wheelchair, cat and dog.
 
 ## Try it in 30 seconds
 
@@ -16,7 +20,7 @@ See [ATTRIBUTION.md](ATTRIBUTION.md).*
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
 sudo apt-get install -y tesseract-ocr tesseract-ocr-tur   # only needed for sign OCR
-street-scene models                                       # downloads 2 ONNX files (217 MB), checks SHA-256
+street-scene models                                       # downloads 2 model files (129 MB), checks SHA-256
 street-scene analyze samples --out out                    # anonymised + annotated images, JSON cards
 ```
 
@@ -34,29 +38,31 @@ Or without installing anything but Docker (models and Tesseract are inside the i
 docker build -t street-scene-analyzer . && docker run --rm -p 8000:8000 street-scene-analyzer
 ```
 
-On a weak machine, `street-scene models --fast` and `street-scene analyze --fast` use a six
+On a weak machine, `street-scene models --fast` and `street-scene analyze --fast` use a three
 times smaller detector that counts less well.
 
 A real call against the running service (`make serve`), with the image fields left out:
 
 ```console
 $ curl -s -X POST "http://127.0.0.1:8000/analyze?annotated=false" \
-       -H "Content-Type: image/jpeg" --data-binary @samples/street_sign_hillside.jpg
+       -H "Content-Type: image/jpeg" --data-binary @samples/country_road_sign.jpg
 {"card": {"privacy": {"anonymised": true, "mode": "default", "method": "blur",
-    "redactions": {"face": 2}, "redacted_area_fraction": 0.0017,
+    "redactions": {"plate_band": 1}, "redacted_area_fraction": 0.0001,
     "note": "Blurring is best-effort and not a legal anonymisation guarantee."},
-  "counts": {"traffic light": 2}, "count_ranges": {"traffic light": [1, 3]},
+  "counts": {"traffic sign": 1}, "count_ranges": {"traffic sign": [0, 3]},
+  "objects": [{"label": "traffic sign", "score": 0.881, "box": [547, 411, 778, 497]}],
   "composition": {"method": "colour-position heuristic (not semantic segmentation)",
-    "sky_fraction": 0.1314, "vegetation_fraction": 0.0215, "other_fraction": 0.8472},
-  "signs": [{"text": "Laguna Ave", "confidence": 94.0, "box": [414, 253, 580, 290]}],
-  "timings_ms": {"enhance": 73.22, "anonymise": 848.01, "count": 0.04, "compose": 6.93,
-    "ocr": 2095.16, "card": 1.46, "total": 3024.82}, ...},
+    "sky_fraction": 0.4738, "vegetation_fraction": 0.0005, "other_fraction": 0.5257},
+  "signs": [{"text": "Siverek 14", "confidence": 79.0, "box": [553, 416, 762, 447]},
+    {"text": "100", "confidence": 96.0, "box": [716, 464, 761, 480]}],
+  "timings_ms": {"enhance": 99.21, "anonymise": 949.32, "count": 1.45, "compose": 6.99,
+    "ocr": 1015.25, "card": 3.04, "total": 2075.26}, ...},
  "image_jpeg_base64": "..."}
 ```
 
-That photo contains no people. The two "face" redactions are false alarms of a detector
-that is deliberately run at a low threshold: for privacy, blurring a patch of tree is
-cheaper than missing a face.
+The sign says "Siverek 14, Diyarbakır 100"; the reader missed "Diyarbakır". The one "plate band" is
+a false alarm on something tiny: detectors run at a low threshold on purpose, because for privacy, blurring
+a patch of field is cheaper than missing a plate.
 
 ## What problem it solves
 
@@ -93,12 +99,13 @@ are in [docs/architecture.md](docs/architecture.md).
 | Stage | What it uses | Licence |
 |---|---|---|
 | enhance | OpenCV operations chosen by measured diagnostics (exposure, haze, noise, contrast, cast) | Apache-2.0 |
-| anonymise | YuNet face detector, YOLOX-l person/vehicle boxes, blur or fill | BSD-3-Clause, Apache-2.0 |
-| count | the YOLOX-l boxes already found in stage 2, one threshold per class, and count ranges learned from photos with known counts | Apache-2.0 |
+| anonymise | YuNet face detector, D-FINE-L person/vehicle boxes, blur or fill | BSD-3-Clause, Apache-2.0 |
+| count | the D-FINE-L boxes already found in stage 2, one threshold per label, a colour rule for yellow taxis, and count ranges learned from photos with known counts | Apache-2.0, [with a note](docs/MODELS.md) |
 | compose | a colour/position heuristic, **not** semantic segmentation | MIT (this repo) |
 | ocr | Tesseract 5 with `tur` + `eng` | Apache-2.0 |
 
 No Ultralytics/YOLO code or weights are used (AGPL-3.0 would not fit an MIT repository).
+The detector was trained on Objects365, whose terms have to be checked before commercial use.
 Model sources and checksums: [docs/MODELS.md](docs/MODELS.md).
 
 ## Results
@@ -109,18 +116,21 @@ a test fails if this table differs from the generated one.
 <!-- results:start -->
 | What | Metric | Result | Evaluated on | Report |
 |---|---|---|---|---|
-| **Face anonymisation**, default mode | faces with ≥ 80% of the box redacted | **92.5%** | 816 faces, Open Images V7 val | [`anonymisation_eval.json`](reports/anonymisation_eval.json) |
-| … `--strict` | same | 96.6% (redacts 28.0% of the image vs 15.2%) | same | [`anonymisation_eval.json`](reports/anonymisation_eval.json) |
+| **Face anonymisation**, default mode | faces with ≥ 80% of the box redacted | **93.4%** | 816 faces, Open Images V7 val | [`anonymisation_eval.json`](reports/anonymisation_eval.json) |
+| … `--strict` | same | 97.5% (redacts 30.3% of the image vs 15.9%) | same | [`anonymisation_eval.json`](reports/anonymisation_eval.json) |
 | … detector at its stock threshold (0.9), one pass | same | 52.0% | same | [`anonymisation_eval.json`](reports/anonymisation_eval.json) |
-| … street-context images only, default mode | same | 92.5% | 570 faces | [`anonymisation_eval.json`](reports/anonymisation_eval.json) |
-| … faces under 24 px tall, default mode | same | 81.8% | only 44 faces: weak evidence | [`anonymisation_eval.json`](reports/anonymisation_eval.json) |
+| … street-context images only, default mode | same | 93.2% | 570 faces | [`anonymisation_eval.json`](reports/anonymisation_eval.json) |
+| … faces under 24 px tall, default mode | same | 86.4% | only 44 faces: weak evidence | [`anonymisation_eval.json`](reports/anonymisation_eval.json) |
 | … small faces on WIDER FACE | same | **pending** | dataset host blocked; `notebooks/colab_benchmarks.ipynb` | not yet |
-| **Plate anonymisation**, vehicle band (default) | plates with ≥ 80% of the box redacted | **96.8%** (redacts 41.0% of these close-up images) | 412 plates, Open Images V7 val | [`anonymisation_eval.json`](reports/anonymisation_eval.json) |
-| … classical plate detector only | same | 30.8% (redacts 6.8%) | same | [`anonymisation_eval.json`](reports/anonymisation_eval.json) |
-| **Counting**, YOLOX-l with one threshold per class | exact count per image and class | **47.3%** (±1: 82.5%, MAE 0.87); v0.1: 41.4%, MAE 0.99 | 476 COCO val2017 street photos (test half) | [`counting_eval.json`](reports/counting_eval.json) |
-| … photos with 10 or more people | people miscounted per photo | 2.2 (v0.1: 2.7); exact in 17% | 66 photos (both halves) | [`counting_eval.json`](reports/counting_eval.json) |
-| … range on the card | true count inside the range (target 80%) | **86.3%**, on average 2.5 wide | 941 counts, same photos | [`counting_eval.json`](reports/counting_eval.json) |
-| … `--fast` (YOLOX-s) | exact count per image and class | 41.3% (±1: 79.2%, MAE 1.02) | same | [`counting_eval.json`](reports/counting_eval.json) |
+| **Plate anonymisation**, vehicle band (default) | plates with ≥ 80% of the box redacted | **97.6%** (redacts 42.5% of these close-up images) | 412 plates, Open Images V7 val | [`anonymisation_eval.json`](reports/anonymisation_eval.json) |
+| … classical plate detector only | same | 33.0% (redacts 6.8%) | same | [`anonymisation_eval.json`](reports/anonymisation_eval.json) |
+| **Counting**, 16 labels, D-FINE-L | exact count per photo and label | **59.9%** (±1: 89.4%, average miscount 0.61) | 665 Open Images V7 street photos (test half) | [`counting_eval.json`](reports/counting_eval.json) |
+| … the 7 labels that v0.2 knew | average miscount per photo and label | 0.55 (v0.2, YOLOX-l: 0.57); exact 62.8% (v0.2: 62.3%) | same | [`counting_eval.json`](reports/counting_eval.json) |
+| … people | people miscounted per photo | 0.3 when 1 to 3 are there, 1.3 when 4 to 9 are there | 134 and 38 photos | [`counting_eval.json`](reports/counting_eval.json) |
+| … range on the card | true count inside the range (target 80%) | **88.2%**, on average 1.3 wide | 888 counts, same photos | [`counting_eval.json`](reports/counting_eval.json) |
+| … `--fast` (D-FINE-S) | exact count per photo and label | 53.7% (±1: 87.0%, average miscount 0.71) | same | [`counting_eval.json`](reports/counting_eval.json) |
+| **Taxi** colour rule, Turkish streets | precision / recall | **87% / 80%** | 25 taxis among 165 cars in 58 photos | [`counting_eval.json`](reports/counting_eval.json) |
+| … streets worldwide, where taxis come in any colour | same | 56% / 56% | 52 taxis among 540 cars | [`counting_eval.json`](reports/counting_eval.json) |
 | **Enhancement**, haze | SSIM before → after | 0.665 → 0.901 (always-on: 0.745) | 40 held-out COCO val2017 photos, synthetic damage | [`enhancement_eval.json`](reports/enhancement_eval.json) |
 | … low light | same | 0.540 → 0.747 (always-on: 0.767) | same | [`enhancement_eval.json`](reports/enhancement_eval.json) |
 | … noise (σ = 15) | same | 0.724 → 0.779 (always-on: 0.601) | same | [`enhancement_eval.json`](reports/enhancement_eval.json) |
@@ -129,34 +139,36 @@ a test fails if this table differs from the generated one.
 | … by damage level | CER | clean 0.018, mild 0.073, hard 0.242 | same | [`ocr_eval.json`](reports/ocr_eval.json) |
 | … ç ğ ı İ ö ş ü | letters reproduced correctly | 86.3% (English model only: 0.0%) | same | [`ocr_eval.json`](reports/ocr_eval.json) |
 | … lexicon post-correction | CER, none → exact-skeleton → +fuzzy | 0.114 → 0.112 → 0.121 (pipeline default: `off`) | same | [`ocr_eval.json`](reports/ocr_eval.json) |
-| **Scene composition** heuristic | mean abs. error of sky / vegetation fraction | 1.6% / 2.7% | 200 *drawn* scenes: a sanity check, not validation | [`composition_eval.json`](reports/composition_eval.json) |
+| **Scene composition** heuristic | mean abs. error of sky / vegetation fraction | 1.5% / 2.6% | 200 *drawn* scenes: a sanity check, not validation | [`composition_eval.json`](reports/composition_eval.json) |
 | … against SegFormer on real photos | agreement | **pending** | Hugging Face blocked; `notebooks/colab_segformer_composition.ipynb` | not yet |
-| **Latency**, full pipeline, CPU only (run pinned to 2 cores) | mean / p95 per image | 3.50 s / 5.33 s (OCR 2.45 s, anonymise 0.94 s); `--fast`: 2.89 s | 5 sample photos x 3, 0.66 MP | [`latency.json`](reports/latency.json) |
+| **Latency**, full pipeline, CPU only (run pinned to 2 cores) | mean / p95 per image | 1.98 s / 4.46 s (OCR 1.55 s, anonymise 0.35 s); `--fast`: 1.84 s | 6 sample photos x 3, 0.78 MP | [`latency.json`](reports/latency.json) |
 <!-- results:end -->
 
 How to read these numbers:
 
 - **Faces**: recall on Open Images, whose faces are mostly medium and large. On the 44
-  faces under 24 px the default mode covers 82%; that is the case that matters most on a
+  faces under 24 px the default mode covers 86%; that is the case that matters most on a
   street and the evidence is thin. The WIDER FACE run is pending.
 - **Plates**: there is no plate detector here. The default blurs the lower part of every
-  detected vehicle. That covers 97% of the annotated plates and costs a lot of image area.
+  detected vehicle. That covers 98% of the annotated plates and costs a lot of image area.
   A plate on a vehicle the detector misses, or a plate lying around without a vehicle, is
   not covered. The classical (edge/contour) plate finder I wrote covers a third and is off
   by default.
-- **Counting**: v0.1 and v0.2 are measured on the same 476 photos. The larger detector and
-  one threshold per class cut the average error from 0.99 to 0.87 objects per class. With
-  ten or more people in view (66 photos, both halves together) it went from 2.7 to 2.2
-  people. An exact count is still rare in a crowd (17%), so the card says how far off it may
-  be: `"person": 7` comes with `[6, 11]`. On photos the ranges had never seen, 86% of them
-  held the true count. For four to nine people counted the hit rate is 77%, a little under
-  the 80% target. Above 13 people there were too few photos to learn from, and the card
-  gives no range. All photos are about 640 pixels wide; in large panoramas, tiny distant
-  objects are missed far more often.
+- **Counting**: v0.3 is not more accurate than v0.2 on the labels both know. Cars, people and
+  traffic lights got better, trucks and motorcycles got worse, and the average is the same. The gain is
+  the 17 labels v0.2 did not have, such as minibus, taxi, traffic sign and street light.
+  Weakest: traffic signs (small ones are missed) and minibuses (the exact number is right in
+  40% of photos). Only 2 of the 665 test photos show ten or more people, so this benchmark says
+  nothing about crowds.
+- **Ranges**: `"car": 9` comes with a low and a high number. On photos the ranges had never
+  seen, 88% of them held the true count. Labels with too few photos to learn from get no range.
+- **Taxis**: a car is called a taxi when enough of it is taxi yellow. That fits Turkey
+  and fails where taxis are black or white, as the second taxi row shows. The Turkish boxes
+  were checked by hand, and there are only 25 taxis among them.
 - **Enhancement**: measured on synthetic damage of known strength, because only then is
   there a reference to compare with. The diagnostic touched 10 of 40 undamaged photos.
-- **OCR**: rendered signs, not photographs. On one real sample the pipeline read
-  "KITSILANO BEACH" as "ITSILANO BEACH" (`reports/examples/signal_and_sign.card.json`).
+- **OCR**: rendered signs, not photographs. On the real samples it read "Siverek 14", "Samsun" and
+  "Istanbul" and missed "Diyarbakır" and "Kızılay" (`reports/examples/`).
 - **Composition**: a sanity check on drawings. It says nothing about real photos.
 
 ![Face recall by configuration](reports/figures/face_recall.png)
@@ -165,12 +177,12 @@ How to read these numbers:
 
 Verified by running it (Linux, Python 3.13, CPU only):
 
-- `ruff check .`, `ruff format --check .` and `pytest -q` pass: 143 tests, including the ones
+- `ruff check .`, `ruff format --check .` and `pytest -q` pass: 145 tests, including the ones
   that need the real models and Tesseract. In CI those two groups are skipped.
 - GitHub Actions runs the tests on Python 3.11 and 3.14, builds the Docker image, starts it and
   checks its answer for two sample photos.
 - Every evaluation script in `scripts/` was run and its report is committed in `reports/`. The
-  OCR and composition reports are from v0.1; nothing they measure changed.
+  OCR report is from v0.1 and the enhancement report from v0.2; nothing they measure changed.
 - The page was used in a browser, on a desktop and a phone-sized window.
 
 Pending (needs datasets or models that were not reachable from the build environment):
@@ -183,8 +195,8 @@ Pending (needs datasets or models that were not reachable from the build environ
 Not verified:
 
 - The two notebooks were written but not executed.
-- Nothing was measured on Istanbul or other Turkish street photos, on night scenes, or on
-  real photographs of Turkish signs.
+- On street photos from Turkey only the taxi rule was measured. Counting, faces and plates were
+  measured on photos from around the world. Night scenes and real Turkish signs were not measured.
 - Latency was measured with the process pinned to 2 CPU cores on a shared machine.
 
 ## What makes it more than a notebook
@@ -211,15 +223,15 @@ Not verified:
 - Counting is box counting. In crowds it misses people who stand behind others; use the range,
   not the number.
 - The composition numbers are a heuristic and are labelled as such in every card.
-- About 3.5 seconds per image on two CPU cores (2.9 with `--fast`).
+- A tram is often called a bus, and a far-away traffic jam is counted far too low.
+- About 2 seconds per image on two CPU cores, most of it for reading signs.
 
-## Tried and dropped in v0.2
+## Tried and dropped
 
-- **Zooming into crowds**: four overlapping tiles per photo, merged with the full view, for
-  photos with six or more people. On the dev half the overall error went from 0.80 to 0.79
-  for five times the detector work, and photos with four to nine people got slightly worse.
-- **YOLOX-m** sits between the two shipped detectors (dev error 0.85 against 0.80 and 0.94)
-  and was not worth a third option.
+- **Zooming into crowds** (v0.2): four overlapping tiles per photo, merged with the full view.
+  Five times the detector work for an error of 0.79 instead of 0.80.
+- **Separate thresholds for `--fast`** (v0.3): the small detector would like slightly lower ones. On
+  the test half that gives 54.9% exact counts instead of 53.7%, not enough for a second table.
 
 ## What was cut from the course version
 
@@ -241,7 +253,7 @@ through my own skill library (https://github.com/SIEM-06/claude-profession-skill
 ```bash
 make install models test     # environment, models, lint + tests
 make reports                 # enhancement (samples), composition, examples, latency, OCR
-make data benchmarks         # ~450 MB download; faces, plates, counting, results table
+make data benchmarks         # ~1 GB download; faces, plates, counting, results table
 make slides                  # docs/slides/slides.pptx and slides.pdf
 ```
 

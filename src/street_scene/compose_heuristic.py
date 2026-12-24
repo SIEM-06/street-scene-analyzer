@@ -2,8 +2,8 @@
 
 This is *not* semantic segmentation. It answers two coarse questions with classical image
 processing: how much of the frame is open sky, and how much is green vegetation. Known
-failure modes: white or blue walls touching the top edge count as sky; green cars, signs
-and awnings count as vegetation; trees without leaves, night scenes and heavy shadows are
+failure modes: white, blue or sunlit beige walls touching the top edge count as sky; green cars,
+signs and awnings count as vegetation; trees without leaves, night scenes and heavy shadows are
 missed. See ``notebooks/colab_segformer_composition.ipynb`` for the learned alternative.
 """
 
@@ -16,15 +16,16 @@ METHOD = "colour-position heuristic (not semantic segmentation)"
 
 
 def sky_mask(image: np.ndarray) -> np.ndarray:
-    """Smooth blue or bright low-saturation regions that are connected to the top edge."""
+    """Smooth blue, pale or sunset-coloured regions that are connected to the top edge."""
     hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
     hue, sat, val = hsv[..., 0], hsv[..., 1] / 255.0, hsv[..., 2] / 255.0
     blue = (hue >= 90) & (hue <= 135) & (sat > 0.12) & (val > 0.35)
     pale = (val > 0.72) & (sat < 0.16)
+    sunset = (hue <= 36) & (val > 0.6)
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY).astype(np.float32)
     grad = cv2.magnitude(cv2.Sobel(gray, cv2.CV_32F, 1, 0), cv2.Sobel(gray, cv2.CV_32F, 0, 1))
     smooth = cv2.blur(grad, (5, 5)) < 22.0
-    candidate = ((blue | pale) & smooth).astype(np.uint8)
+    candidate = ((blue | pale | sunset) & smooth).astype(np.uint8)
     candidate = cv2.morphologyEx(candidate, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
     count, labels = cv2.connectedComponents(candidate, connectivity=8)
     if count <= 1:

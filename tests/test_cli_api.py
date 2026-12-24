@@ -84,7 +84,7 @@ def test_cli_errors(patched_cli, tmp_path, monkeypatch):
     empty = tmp_path / "empty"
     empty.mkdir()
     assert runner.invoke(cli.app, ["analyze", str(empty)]).exit_code == 1
-    assert runner.invoke(cli.app, ["version"]).output.strip() == "0.2.0"
+    assert runner.invoke(cli.app, ["version"]).output.strip() == "0.3.0"
 
 
 def test_cli_reports_missing_models(image_dir, tmp_path, monkeypatch):
@@ -105,7 +105,7 @@ def client(stub_pipeline):
 
 def test_health(client):
     body = client.get("/health").json()
-    assert body["status"] == "ok" and body["version"] == "0.2.0"
+    assert body["status"] == "ok" and body["version"] == "0.3.0"
     assert body["stages"][:2] == ["enhance", "anonymise"]
     assert set(body["models_present"]) == {"face", "objects"}
 

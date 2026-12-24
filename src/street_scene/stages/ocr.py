@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+from street_scene.labels import VEHICLES
 from street_scene.ocr_engine import OcrUnavailableError
-from street_scene.stages.anonymise import VEHICLE_LABELS
 from street_scene.stages.base import Stage, register_stage
 from street_scene.textnorm import default_corrector
 from street_scene.types import SceneContext, TextLine
@@ -21,7 +21,7 @@ class OcrStage(Stage):
             ctx.warnings.append(f"ocr skipped: {error}")
             return
         if cfg.skip_vehicle_regions and ctx.detections:
-            vehicles = [d.box for d in ctx.detections if d.label in VEHICLE_LABELS]
+            vehicles = [d.box for d in ctx.detections if d.label in VEHICLES]
             lines = [
                 line
                 for line in lines

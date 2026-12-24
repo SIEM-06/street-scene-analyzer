@@ -190,7 +190,7 @@ def benchmark(
 @app.command()
 def models(
     directory: Optional[Path] = typer.Option(None, "--dir", help="target directory"),
-    fast: bool = typer.Option(False, "--fast", help="small detector (36 MB) instead of YOLOX-l"),
+    fast: bool = typer.Option(False, "--fast", help="small detector (43 MB, not 128 MB)"),
 ) -> None:
     """Download the ONNX models and verify their SHA-256 checksums."""
     for key in required_models("fast" if fast else "accurate"):

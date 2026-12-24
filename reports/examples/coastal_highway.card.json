@@ -1,0 +1,271 @@
+{
+  "schema_version": "1.2",
+  "tool": "street-scene-analyzer 0.3.0",
+  "source": "coastal_highway.jpg",
+  "image": {
+    "width": 1024,
+    "height": 768
+  },
+  "privacy": {
+    "anonymised": true,
+    "mode": "default",
+    "method": "blur",
+    "redactions": {
+      "face": 2,
+      "head_fallback": 9,
+      "plate_band": 16
+    },
+    "redacted_area_fraction": 0.0388,
+    "note": "Blurring is best-effort and not a legal anonymisation guarantee."
+  },
+  "enhancement": {
+    "diagnostics": {
+      "mean_luma": 0.4837,
+      "spread": 0.5098,
+      "haze": 0.1295,
+      "noise_sigma": 3.2123,
+      "cast": 0.1862
+    },
+    "applied": []
+  },
+  "counts": {
+    "car": 9,
+    "taxi": 1,
+    "minibus or van": 2,
+    "bus": 1,
+    "street light": 7
+  },
+  "count_ranges": {
+    "car": [
+      4,
+      12
+    ],
+    "minibus or van": [
+      2,
+      2
+    ],
+    "bus": [
+      1,
+      1
+    ]
+  },
+  "objects": [
+    {
+      "label": "car",
+      "score": 0.915,
+      "box": [
+        520,
+        475,
+        613,
+        523
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.904,
+      "box": [
+        301,
+        413,
+        371,
+        448
+      ]
+    },
+    {
+      "label": "street light",
+      "score": 0.874,
+      "box": [
+        601,
+        186,
+        617,
+        327
+      ]
+    },
+    {
+      "label": "street light",
+      "score": 0.86,
+      "box": [
+        56,
+        178,
+        75,
+        356
+      ]
+    },
+    {
+      "label": "street light",
+      "score": 0.856,
+      "box": [
+        538,
+        193,
+        557,
+        421
+      ]
+    },
+    {
+      "label": "street light",
+      "score": 0.855,
+      "box": [
+        190,
+        187,
+        207,
+        370
+      ]
+    },
+    {
+      "label": "minibus or van",
+      "score": 0.852,
+      "box": [
+        707,
+        393,
+        793,
+        439
+      ]
+    },
+    {
+      "label": "street light",
+      "score": 0.847,
+      "box": [
+        914,
+        181,
+        940,
+        506
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.846,
+      "box": [
+        130,
+        383,
+        188,
+        415
+      ]
+    },
+    {
+      "label": "street light",
+      "score": 0.846,
+      "box": [
+        387,
+        181,
+        407,
+        422
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.818,
+      "box": [
+        601,
+        400,
+        673,
+        434
+      ]
+    },
+    {
+      "label": "street light",
+      "score": 0.805,
+      "box": [
+        249,
+        199,
+        264,
+        308
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.802,
+      "box": [
+        16,
+        379,
+        77,
+        416
+      ]
+    },
+    {
+      "label": "taxi",
+      "score": 0.783,
+      "box": [
+        0,
+        324,
+        22,
+        346
+      ]
+    },
+    {
+      "label": "minibus or van",
+      "score": 0.768,
+      "box": [
+        613,
+        302,
+        674,
+        326
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.761,
+      "box": [
+        790,
+        414,
+        855,
+        448
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.735,
+      "box": [
+        333,
+        349,
+        392,
+        366
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.718,
+      "box": [
+        205,
+        353,
+        254,
+        376
+      ]
+    },
+    {
+      "label": "bus",
+      "score": 0.687,
+      "box": [
+        268,
+        355,
+        504,
+        438
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.628,
+      "box": [
+        259,
+        352,
+        304,
+        373
+      ]
+    }
+  ],
+  "composition": {
+    "method": "colour-position heuristic (not semantic segmentation)",
+    "sky_fraction": 0.0,
+    "vegetation_fraction": 0.4555,
+    "other_fraction": 0.5445
+  },
+  "signs": [],
+  "timings_ms": {
+    "enhance": 62.8,
+    "anonymise": 339.47,
+    "count": 0.07,
+    "compose": 5.67,
+    "ocr": 1378.08,
+    "card": 2.09,
+    "total": 1788.18
+  },
+  "warnings": []
+}

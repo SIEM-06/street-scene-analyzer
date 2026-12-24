@@ -1,0 +1,231 @@
+{
+  "schema_version": "1.2",
+  "tool": "street-scene-analyzer 0.3.0",
+  "source": "highway_signs.jpg",
+  "image": {
+    "width": 1024,
+    "height": 1024
+  },
+  "privacy": {
+    "anonymised": true,
+    "mode": "default",
+    "method": "blur",
+    "redactions": {
+      "face": 1,
+      "head_fallback": 6,
+      "plate_band": 41
+    },
+    "redacted_area_fraction": 0.1226,
+    "note": "Blurring is best-effort and not a legal anonymisation guarantee."
+  },
+  "enhancement": {
+    "diagnostics": {
+      "mean_luma": 0.3749,
+      "spread": 0.949,
+      "haze": 0.0,
+      "noise_sigma": 0.4942,
+      "cast": 0.0817
+    },
+    "applied": []
+  },
+  "counts": {
+    "person": 1,
+    "car": 9,
+    "taxi": 1,
+    "traffic sign": 3
+  },
+  "count_ranges": {
+    "person": [
+      1,
+      1
+    ],
+    "car": [
+      4,
+      12
+    ],
+    "traffic sign": [
+      2,
+      3
+    ]
+  },
+  "objects": [
+    {
+      "label": "car",
+      "score": 0.878,
+      "box": [
+        289,
+        457,
+        402,
+        555
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.837,
+      "box": [
+        495,
+        384,
+        578,
+        461
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.824,
+      "box": [
+        343,
+        361,
+        425,
+        436
+      ]
+    },
+    {
+      "label": "traffic sign",
+      "score": 0.744,
+      "box": [
+        462,
+        27,
+        625,
+        155
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.723,
+      "box": [
+        376,
+        321,
+        448,
+        380
+      ]
+    },
+    {
+      "label": "traffic sign",
+      "score": 0.705,
+      "box": [
+        643,
+        26,
+        841,
+        155
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.689,
+      "box": [
+        653,
+        403,
+        751,
+        489
+      ]
+    },
+    {
+      "label": "traffic sign",
+      "score": 0.685,
+      "box": [
+        253,
+        26,
+        443,
+        157
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.68,
+      "box": [
+        544,
+        207,
+        585,
+        239
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.675,
+      "box": [
+        128,
+        286,
+        210,
+        350
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.674,
+      "box": [
+        109,
+        261,
+        176,
+        317
+      ]
+    },
+    {
+      "label": "taxi",
+      "score": 0.612,
+      "box": [
+        450,
+        800,
+        675,
+        1001
+      ]
+    },
+    {
+      "label": "car",
+      "score": 0.603,
+      "box": [
+        241,
+        245,
+        294,
+        291
+      ]
+    },
+    {
+      "label": "person",
+      "score": 0.506,
+      "box": [
+        642,
+        168,
+        653,
+        195
+      ]
+    }
+  ],
+  "composition": {
+    "method": "colour-position heuristic (not semantic segmentation)",
+    "sky_fraction": 0.0177,
+    "vegetation_fraction": 0.0243,
+    "other_fraction": 0.958
+  },
+  "signs": [
+    {
+      "text": "Samsun",
+      "confidence": 96.0,
+      "box": [
+        661,
+        59,
+        766,
+        97
+      ]
+    },
+    {
+      "text": "Istanbul",
+      "confidence": 81.0,
+      "box": [
+        268,
+        72,
+        367,
+        100
+      ]
+    }
+  ],
+  "timings_ms": {
+    "enhance": 83.12,
+    "anonymise": 428.43,
+    "count": 0.1,
+    "compose": 9.13,
+    "ocr": 4292.82,
+    "card": 3.08,
+    "total": 4816.68
+  },
+  "warnings": []
+}

@@ -17,7 +17,7 @@ flowchart LR
         E --> A --> C --> S --> O --> K
     end
 
-    YOLOX[("YOLOX-l<br/>Apache-2.0")] -. boxes only .-> A
+    DFINE[("D-FINE-L<br/>Apache-2.0")] -. boxes only .-> A
     YUNET[("YuNet<br/>BSD-3-Clause")] -. boxes only .-> A
     A -. "object boxes<br/>(no pixels)" .-> C
     TESS[("Tesseract tur+eng<br/>Apache-2.0")] -.-> O
@@ -95,9 +95,19 @@ flowchart TD
     Q -- "yes" --> R1
     Q -- "no, default mode" --> R2["redact the head band<br/>(top 22 % of the box)"]
     Q -- "no or weak, strict mode" --> R3["redact the whole person box"]
-    V["vehicle boxes<br/>car, bus, truck, motorcycle"] --> R4["redact the lower band<br/>(from 35 % down)"]
+    V["vehicle boxes<br/>car, taxi, minibus, bus,<br/>truck, ambulance, motorcycle"] --> R4["redact the lower band<br/>(from 35 % down)"]
     V -- "strict / heuristic mode" --> R5["also redact classical<br/>plate candidates"]
 ```
+
+## From 365 classes to 25 labels
+
+The detector knows 365 kinds of objects, most of which are never seen on a street. `labels.py` maps
+33 of them to 24 labels a reader would use (Car, SUV and Sports Car
+all become "car"). When two boxes with different names lie on the same object, only the surer one is
+kept, so one vehicle is not counted once as a car and once as a van.
+
+The 25th label, **taxi**, does not exist in Objects365. `taxi.py` looks at the pixels of each car box and
+calls it a taxi when at least 15% of the ones in the middle are taxi yellow. That share was chosen on the dev half.
 
 ## Counts with a range
 
@@ -106,8 +116,8 @@ right. `scripts/eval_counting.py` compares detected and true counts on the dev h
 benchmark and keeps, for every reported count, the band that held the true number in 80% of
 those photos (`src/street_scene/data/count_ranges.json`). The count stage looks the band up.
 It gives none when the threshold was changed, when the class was never measured, or when too
-few photos had such a count. The test half checks the promise: 86.3% of
-941 ranges held the true count.
+few photos had such a count. The test half checks the promise: 88.2% of
+888 ranges held the true count.
 
 ## Module map
 
@@ -115,7 +125,9 @@ few photos had such a count. The test half checks the promise: 86.3% of
 |---|---|
 | `street_scene/pipeline.py` | `Pipeline`, `Resources`, output writing, the privacy interlocks |
 | `street_scene/stages/` | one file per stage plus the registry |
-| `street_scene/detectors/` | YuNet and YOLOX decoding on ONNX Runtime, NMS, tiling |
+| `street_scene/detectors/` | YuNet and D-FINE on ONNX Runtime, NMS, tiling |
+| `street_scene/labels.py` | the 25 labels, their colours, and which Objects365 classes feed them |
+| `street_scene/taxi.py` | the yellow-car rule |
 | `street_scene/enhance_ops.py` | diagnostics (exposure, contrast, haze, noise, cast) and operations |
 | `street_scene/count_ranges.py` | learning and looking up the likely range of a count |
 | `street_scene/redact.py` | obfuscation, head/vehicle bands, plate candidates |

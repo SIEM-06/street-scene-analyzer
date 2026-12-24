@@ -5,29 +5,28 @@ things: sample images, evaluation, and synthetic test images.
 
 ## 1. Sample photos (committed, `samples/`)
 
-Five street photos from the Open Images V7 validation set, each listed there as
-CC BY 2.0. Author, source page, Open Images ID and SHA-256 are in `ATTRIBUTION.md` and
-`samples/attribution.json`.
+Six street photos from Turkey, found in Open Images V7 and listed there as CC BY 2.0. Author, source
+page, Open Images ID and SHA-256 are in `ATTRIBUTION.md` and `samples/attribution.json`.
 
-Selection procedure: from the validation images that have at least two street-object
-boxes (car, bus, bicycle, traffic light, traffic sign, street light, truck, van, taxi,
-motorcycle) and **no** person, face, head or licence-plate box, I looked at a random 45
-and kept six in which, at full resolution, no person is identifiable and no plate is
-readable. One of the six was later dropped because a fleet-number board on a municipal
-truck was legible, which is too close to a plate for a privacy project, leaving five. This rule applies to every image in the repository, the README and the slides:
-no photo with an identifiable person or a readable plate is committed, not even as a
-"before" picture.
+Selection: I searched the titles of the photos for Istanbul and other Turkish places, kept
+the street scenes, and looked at the candidates at full resolution. A photo was dropped when a
+person could be recognised or a plate could be read. One Beyoğlu street was dropped because a plate
+was borderline, and one photo was cropped because a person sat at its edge. This rule applies to
+every image in the repository, the README and the slides: no photo with an identifiable person or a
+readable plate is committed, not even as a "before" picture.
 
 ## 2. Evaluation subsets (downloaded, never committed)
 
-`python scripts/download_data.py` writes everything to `data/` (git-ignored), about 450 MB.
+`python scripts/download_data.py` writes everything to `data/` (git-ignored), about 1 GB.
 Subsets are drawn with a fixed seed (7), so the same images are selected every time.
 
 | Subset | Source | What is used | Licence | Used by |
 |---|---|---|---|---|
 | `openimages-faces` | Open Images V7 validation: `validation-annotations-bbox.csv` from `storage.googleapis.com/openimages/v5/`, images from `s3.amazonaws.com/open-images-dataset/validation/` | every image with a "Human face" box that also has a street object, plus a random 150 of the other face images; depictions (statues, posters) excluded | annotations CC BY 4.0, images listed as CC BY 2.0 | `scripts/eval_anonymise.py` |
 | `openimages-plates` | same | a random 300 of the images with a "Vehicle registration plate" box | same | `scripts/eval_anonymise.py` |
-| `coco-street` | COCO val2017: `annotations_trainval2017.zip` and images from `s3.amazonaws.com/images.cocodataset.org/` | all 952 images containing a car, bus, truck, traffic light, bicycle, motorcycle or stop sign | annotations CC BY 4.0; images under their individual Flickr licences | `scripts/eval_counting.py`, `scripts/eval_enhance.py` |
+| `openimages-street` | Open Images V7 *test* split: boxes and image-level labels from the same bucket | 1,330 photos with street objects, split into 665 to choose thresholds and 665 to report. A label is only scored on a photo when a person confirmed it there and no box stands for a group | same | `scripts/eval_counting.py` |
+| `turkey` | Open Images V7, all splits, found by title | 58 street photos from Turkey. The 25 taxis and 140 other cars in them were checked by hand; the boxes are in `benchmarks/turkey_photos.json` | same | `scripts/eval_counting.py` (taxi rule) |
+| `coco-street` | COCO val2017: `annotations_trainval2017.zip` and images from `s3.amazonaws.com/images.cocodataset.org/` | 952 images containing a car, bus, truck, traffic light, bicycle, motorcycle or stop sign | annotations CC BY 4.0; images under their individual Flickr licences | `scripts/eval_enhance.py` |
 
 These images show real people and vehicles. They are read at evaluation time only, and the
 reports contain aggregate numbers and charts without any image content.
@@ -40,8 +39,11 @@ Known limits of these benchmarks:
   `notebooks/colab_benchmarks.ipynb` runs it.
 - Open Images boxes are not exhaustive for every class in every image, so the reports give
   recall and redacted area, not precision.
-- COCO val2017 is held out from YOLOX's training set but is the same kind of photo. It is
-  not Istanbul street imagery, and my own street photos would score lower.
+- The counting photos come from all over the world, and few of them show a crowd: 2 of the 665
+  test photos have ten or more people. v0.2 was measured on COCO, so its published numbers cannot be
+  compared with the new ones. The v0.2 detector was therefore run again on the new photos.
+- Open Images was collected from Flickr, like most of the photos the detectors were trained on.
+  An ordinary phone photo of a street is harder.
 
 ## 3. Synthetic images (generated, `street_scene/synth.py`)
 

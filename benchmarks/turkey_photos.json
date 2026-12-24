@@ -1,0 +1,836 @@
+{
+ "about": "Street photos from Turkey, found in Open Images V7 by their title. The photos are listed there as CC BY 2.0 and are downloaded, not committed. Counts are derived from the Open Images box annotations (CC BY 4.0). The taxi boxes (fractions of the photo) were added by eye for this project, from enlarged crops of every car the detector found.",
+ "photos": {
+  "002025649acd81cc": {
+   "split": "train",
+   "title": "Istanbul: Sultan's Gate at the Cirigan Palace Hotel",
+   "author": "Marc Smith",
+   "source": "https://www.flickr.com/photos/marc_smith/4615303938",
+   "counts": {
+    "street light": 2
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "0042d77fca3908d3": {
+   "split": "train",
+   "title": "Siverek, Turkey",
+   "author": "Minamie's Photo",
+   "source": "https://www.flickr.com/photos/minamie/4189576439/",
+   "counts": {
+    "motorcycle": 1
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "00ff807b827d5da7": {
+   "split": "train",
+   "title": "Istanbul cat",
+   "author": "▲ sept. ▲",
+   "source": "https://www.flickr.com/photos/kaze-wo-atsumete/15434829185",
+   "counts": {
+    "person": 2,
+    "motorcycle": 1,
+    "cat": 1
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "026a1b8fe83a14f5": {
+   "split": "train",
+   "title": "Istanbul",
+   "author": "FaceMePLS",
+   "source": "https://www.flickr.com/photos/faceme/8023502211",
+   "counts": {
+    "person": 8,
+    "car": 7
+   },
+   "unclear": [],
+   "taxis": [
+    [
+     0.0001,
+     0.1067,
+     0.1993,
+     0.177
+    ]
+   ]
+  },
+  "0270cfc8a9268ebc": {
+   "split": "train",
+   "title": "Sapanca, Turkey",
+   "author": "Jun Seita",
+   "source": "https://www.flickr.com/photos/jseita/6200375338",
+   "counts": {
+    "truck": 2
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "0293b66eb0a4836b": {
+   "split": "train",
+   "title": "Torre di Galata",
+   "author": "Alessandro Bonvini",
+   "source": "https://www.flickr.com/photos/alebonvini/8074038308",
+   "counts": {
+    "person": 8,
+    "street light": 2
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "075a3d5ee44ef303": {
+   "split": "train",
+   "title": "Istanbul",
+   "author": "Jerome Bon",
+   "source": "https://www.flickr.com/photos/girolame/419939546",
+   "counts": {
+    "car": 2
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "1a304a752d8e8920": {
+   "split": "train",
+   "title": "Ephesus Tour Bus Parking",
+   "author": "brownpau",
+   "source": "https://www.flickr.com/photos/brownpau/7175087597",
+   "counts": {
+    "person": 11
+   },
+   "unclear": [
+    "bus",
+    "minibus or van"
+   ],
+   "taxis": []
+  },
+  "1af3c64a676b66eb": {
+   "split": "train",
+   "title": "Konya yolu",
+   "author": "Onur Demirsoy",
+   "source": "https://www.flickr.com/photos/onurdemirsoy/5253684929",
+   "counts": {},
+   "unclear": [
+    "car"
+   ],
+   "taxis": [
+    [
+     0.4395,
+     0.7811,
+     0.6594,
+     0.9772
+    ]
+   ]
+  },
+  "1ead10ef6790cdbd": {
+   "split": "train",
+   "title": "Kuşadası @ Travel Turkey -  Cafe Cafe",
+   "author": "Turc Olive",
+   "source": "https://www.flickr.com/photos/kusadasi-travel-turkey/5502329808",
+   "counts": {
+    "car": 3
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "1eb9fa5027fa3b2a": {
+   "split": "train",
+   "title": "Istanbul",
+   "author": "Jerome Bon",
+   "source": "https://www.flickr.com/photos/girolame/419941544",
+   "counts": {
+    "car": 10
+   },
+   "unclear": [],
+   "taxis": [
+    [
+     0.324,
+     0.6491,
+     0.3594,
+     0.6773
+    ],
+    [
+     0.7127,
+     0.7107,
+     0.7682,
+     0.7824
+    ],
+    [
+     0.7307,
+     0.714,
+     0.8221,
+     0.7982
+    ],
+    [
+     0.3428,
+     0.6862,
+     0.4217,
+     0.7395
+    ]
+   ]
+  },
+  "2636d7d813d42624": {
+   "split": "train",
+   "title": "Europe Eurasia Turkey Constantinople Türkiye \"Eminonou district\" \"Golden Horn\" \"Galata Bridge\" \"Istanbul public transport\" taxi \"Fiat taxi\" \"Istanbul yellow taxi\" \"empty cab\" \"taxi driver\" \"Istanbul local resident\"",
+   "author": "shankar s.",
+   "source": "https://www.flickr.com/photos/shankaronline/15331097314",
+   "counts": {
+    "car": 3,
+    "bus": 1
+   },
+   "unclear": [],
+   "taxis": [
+    [
+     0.9617,
+     0.5454,
+     0.9999,
+     0.616
+    ]
+   ]
+  },
+  "39ee79f55c590aaa": {
+   "split": "train",
+   "title": "Istanbul Resist #3",
+   "author": "Murat Livaneli",
+   "source": "https://www.flickr.com/photos/muratlivaneli/10619336894",
+   "counts": {
+    "car": 1
+   },
+   "unclear": [
+    "person"
+   ],
+   "taxis": []
+  },
+  "3ca6751695c43775": {
+   "split": "test",
+   "title": "Turkey - National Police",
+   "author": "Dave Conner",
+   "source": "https://www.flickr.com/photos/conner395/4018033830",
+   "counts": {
+    "car": 5
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "3d79b490722d4f9e": {
+   "split": "train",
+   "title": "Istanbul, 1978",
+   "author": "Nick",
+   "source": "https://www.flickr.com/photos/34517490@N00/3413691381",
+   "counts": {
+    "person": 4,
+    "car": 6
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "42e694eb9dc1a1e1": {
+   "split": "train",
+   "title": "Ulus, Ankara",
+   "author": "Kristine Riskær",
+   "source": "https://www.flickr.com/photos/23339804@N00/2833433583",
+   "counts": {
+    "person": 10,
+    "car": 1
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "4aadb48f27d6bc3a": {
+   "split": "train",
+   "title": "Blue Mosque, Istanbul",
+   "author": "Jess Wood",
+   "source": "https://www.flickr.com/photos/jess-wood-87/11776471143",
+   "counts": {
+    "street light": 1
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "4bbaa82e2668371f": {
+   "split": "train",
+   "title": "Marmaris - Turkey",
+   "author": "Martijn Russchen",
+   "source": "https://www.flickr.com/photos/mrusschen/4312145568",
+   "counts": {
+    "street light": 3
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "4ccb870098139d95": {
+   "split": "train",
+   "title": "Market street, Istanbul, Turkey",
+   "author": "Veselina Dzhingarova",
+   "source": "https://www.flickr.com/photos/99852712@N04/9603513519",
+   "counts": {
+    "person": 8,
+    "car": 5
+   },
+   "unclear": [],
+   "taxis": [
+    [
+     0.4396,
+     0.7806,
+     0.627,
+     0.9089
+    ]
+   ]
+  },
+  "6164b0ae6cecbe7d": {
+   "split": "train",
+   "title": "Sinagog, Maarif Caddesi, Edirne",
+   "author": "Михал Орела",
+   "source": "https://www.flickr.com/photos/mihalorel/2635906075",
+   "counts": {
+    "car": 1
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "680be15509eb218f": {
+   "split": "train",
+   "title": "Bus station, Eminonu",
+   "author": "John Lord",
+   "source": "https://www.flickr.com/photos/yellowbookltd/1709132860",
+   "counts": {
+    "person": 9,
+    "bus": 5
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "691584406c55c3d4": {
+   "split": "train",
+   "title": "taksim sunset",
+   "author": "Matthias Rhomberg",
+   "source": "https://www.flickr.com/photos/realsmiley/5232664415",
+   "counts": {},
+   "unclear": [
+    "car"
+   ],
+   "taxis": []
+  },
+  "6ba9b3a9b3eda368": {
+   "split": "train",
+   "title": "Istanbul (22 van 50)",
+   "author": "Elif K",
+   "source": "https://www.flickr.com/photos/7924752@N04/5070452829",
+   "counts": {
+    "person": 2,
+    "car": 2
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "6d1e5e16e6018c1d": {
+   "split": "train",
+   "title": "Fill 'r up with sunflower oil ;) Antalya Supermarket (Turkey)",
+   "author": "Jurgen",
+   "source": "https://www.flickr.com/photos/300tdorg/2405314792",
+   "counts": {
+    "person": 2
+   },
+   "unclear": [
+    "car"
+   ],
+   "taxis": []
+  },
+  "6d9a8c532fcd695f": {
+   "split": "train",
+   "title": "Ankara/ Necati Bey Trafiği!",
+   "author": "d u y g u",
+   "source": "https://www.flickr.com/photos/duygu/29367943",
+   "counts": {
+    "car": 8
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "6f9780d1050ee25c": {
+   "split": "train",
+   "title": "#renault #turkey #attatürk",
+   "author": "Franz Schuier",
+   "source": "https://www.flickr.com/photos/franzschuier/9051513202/",
+   "counts": {
+    "car": 5
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "743944cbd0bf8f74": {
+   "split": "train",
+   "title": "Galata Tower, Istanbul",
+   "author": "Gyles Glover",
+   "source": "https://www.flickr.com/photos/gylesglover/16475648557",
+   "counts": {
+    "street light": 1
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "7470b5cd3276c1c4": {
+   "split": "train",
+   "title": "Galata Bridge, Istanbul, Turkey",
+   "author": "Minamie's Photo",
+   "source": "https://www.flickr.com/photos/minamie/4190343534",
+   "counts": {},
+   "unclear": [
+    "street light"
+   ],
+   "taxis": []
+  },
+  "76a390f8b2cf2072": {
+   "split": "train",
+   "title": "Istanbul - Busy street scene",
+   "author": "muffinn",
+   "source": "https://www.flickr.com/photos/mwf2005/16634487817",
+   "counts": {},
+   "unclear": [
+    "car"
+   ],
+   "taxis": [
+    [
+     0.2601,
+     0.5969,
+     0.4651,
+     0.7173
+    ]
+   ]
+  },
+  "7a0f1644c372f281": {
+   "split": "test",
+   "title": "Dedicated Bus Lanes - East of Istanbul",
+   "author": "paulsupawanich",
+   "source": "https://www.flickr.com/photos/supawanich/7329099662",
+   "counts": {
+    "car": 10
+   },
+   "unclear": [],
+   "taxis": [
+    [
+     0.0001,
+     0.4216,
+     0.0219,
+     0.4505
+    ]
+   ]
+  },
+  "7ca905aabebb4657": {
+   "split": "train",
+   "title": "Giggles by the Galata tower",
+   "author": "Jamie J. Hagen",
+   "source": "https://www.flickr.com/photos/veganette/14065271524",
+   "counts": {
+    "person": 2,
+    "street light": 1
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "8256e5d6dfda1ece": {
+   "split": "train",
+   "title": "On way to Sultan Suleiman Mosque Istanbul (2)",
+   "author": "Farhan Chawla",
+   "source": "https://www.flickr.com/photos/farhan/4176158089",
+   "counts": {
+    "person": 2,
+    "car": 4
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "8cc0d23de853a9c0": {
+   "split": "train",
+   "title": "201403 Istanbul-18",
+   "author": "Gyles Glover",
+   "source": "https://www.flickr.com/photos/gylesglover/16496738049",
+   "counts": {
+    "car": 2
+   },
+   "unclear": [],
+   "taxis": [
+    [
+     0.9694,
+     0.8113,
+     0.9999,
+     0.9495
+    ]
+   ]
+  },
+  "8d252d97ac2b0d6e": {
+   "split": "train",
+   "title": "Tramway -T1- (Istanbul, Turkey)",
+   "author": "t-mizo",
+   "source": "https://www.flickr.com/photos/tmizo/7622111442",
+   "counts": {
+    "car": 2,
+    "tram or train": 1
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "95181bb2fb014e34": {
+   "split": "train",
+   "title": "Happy #wheelwednesday!! @fkutmangil's #Audi #RS5 dropped our jaw as we were scrolling down our feed 😰😍 Gorgeous car from a gorgeous part of the world; #Istanbul, #Turkey!! 😀",
+   "author": "Frank Derks",
+   "source": "https://www.flickr.com/photos/eurosporttuning/16095887963",
+   "counts": {
+    "car": 1
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "95f921f05652a780": {
+   "split": "train",
+   "title": "Istanbul - Neighborhood",
+   "author": "Justin Schier",
+   "source": "https://www.flickr.com/photos/justinschier/8363500888/",
+   "counts": {
+    "car": 1
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "97be289c39c06c19": {
+   "split": "train",
+   "title": "Beyoglu",
+   "author": "Francisco Anzola",
+   "source": "https://www.flickr.com/photos/fran001/2100028820",
+   "counts": {
+    "car": 4
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "a788e8fa6458157e": {
+   "split": "train",
+   "title": "Turkey : Istanbul",
+   "author": "Maya-Anaïs Yataghène",
+   "source": "https://www.flickr.com/photos/mayanais/16142842024",
+   "counts": {
+    "car": 14,
+    "street light": 14
+   },
+   "unclear": [],
+   "taxis": [
+    [
+     0.7214,
+     0.7281,
+     0.7635,
+     0.7806
+    ],
+    [
+     0.7425,
+     0.6829,
+     0.7767,
+     0.7228
+    ],
+    [
+     0.7737,
+     0.8031,
+     0.8446,
+     0.8808
+    ],
+    [
+     0.8386,
+     0.7295,
+     0.8802,
+     0.7804
+    ],
+    [
+     0.7166,
+     0.6731,
+     0.7494,
+     0.7109
+    ],
+    [
+     0.815,
+     0.7097,
+     0.8522,
+     0.7523
+    ],
+    [
+     0.9646,
+     0.6471,
+     0.9838,
+     0.6713
+    ],
+    [
+     0.8718,
+     0.6946,
+     0.9054,
+     0.7338
+    ],
+    [
+     0.8101,
+     0.6979,
+     0.8445,
+     0.7379
+    ]
+   ]
+  },
+  "aba9690725a8fb38": {
+   "split": "train",
+   "title": "Turkey election campaigns on land - 1",
+   "author": "Hsing Wei",
+   "source": "https://www.flickr.com/photos/hsing/958438426",
+   "counts": {
+    "minibus or van": 1
+   },
+   "unclear": [
+    "person"
+   ],
+   "taxis": []
+  },
+  "b4c77806571e2805": {
+   "split": "train",
+   "title": "Istanbul by Night",
+   "author": "abbilder",
+   "source": "https://www.flickr.com/photos/abbilder/8668706539",
+   "counts": {
+    "person": 8,
+    "street light": 8
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "becdb90bf6ab8918": {
+   "split": "train",
+   "title": "Siverek, Turkey 2009-11-06",
+   "author": "Minamie's Photo",
+   "source": "https://www.flickr.com/photos/minamie/4080841134",
+   "counts": {
+    "traffic sign": 3
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "bf80a6bc412dbbbe": {
+   "split": "train",
+   "title": "TaşHan, Kapadokya",
+   "author": "Михал Орела",
+   "source": "https://www.flickr.com/photos/mihalorel/2029674777",
+   "counts": {
+    "car": 1
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "c39841eedea80874": {
+   "split": "train",
+   "title": "#istanbul",
+   "author": "TracyElaine",
+   "source": "https://www.flickr.com/photos/tracyelaine/15063920961",
+   "counts": {
+    "bicycle": 1
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "c40fc29cc739db43": {
+   "split": "train",
+   "title": "Turkey, Istanbul, St. Studios Monastery (Imrahor Monument)",
+   "author": "Dave Proffer",
+   "source": "https://www.flickr.com/photos/deepphoto/3945633023",
+   "counts": {
+    "person": 3,
+    "car": 2
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "c5886cc02d587d68": {
+   "split": "train",
+   "title": "Cannakale, Turkey",
+   "author": "Jirka Matousek",
+   "source": "https://www.flickr.com/photos/jirka_matousek/8476534875",
+   "counts": {
+    "car": 1,
+    "boat": 1
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "c70fc89a7014a5a7": {
+   "split": "train",
+   "title": "Istanbul - Yeni Cami, New Mosque",
+   "author": "muffinn",
+   "source": "https://www.flickr.com/photos/mwf2005/16634671627",
+   "counts": {},
+   "unclear": [
+    "car"
+   ],
+   "taxis": [
+    [
+     0.7244,
+     0.9104,
+     0.8551,
+     0.9969
+    ],
+    [
+     0.0016,
+     0.8839,
+     0.0952,
+     0.9354
+    ],
+    [
+     0.006,
+     0.8883,
+     0.1097,
+     0.9626
+    ]
+   ]
+  },
+  "c7b65b8a7bfddda1": {
+   "split": "train",
+   "title": "Istanbul People",
+   "author": "np&djjewell",
+   "source": "https://www.flickr.com/photos/10110263@N03/6392485087",
+   "counts": {
+    "person": 3,
+    "car": 1
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "d03d5544682500a5": {
+   "split": "train",
+   "title": "Galata Bridge across the Golden Horn",
+   "author": "shankar s.",
+   "source": "https://www.flickr.com/photos/shankaronline/15767642777",
+   "counts": {
+    "minibus or van": 1,
+    "truck": 2
+   },
+   "unclear": [],
+   "taxis": [
+    [
+     0.1256,
+     0.5759,
+     0.1828,
+     0.6186
+    ]
+   ]
+  },
+  "d580155cc53da0d4": {
+   "split": "train",
+   "title": "W123, Antalya, Turkey",
+   "author": "Jurgen",
+   "source": "https://www.flickr.com/photos/300tdorg/2405310694",
+   "counts": {
+    "car": 1
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "d9aa4a93bf29e90b": {
+   "split": "train",
+   "title": "Turkey travel",
+   "author": "Minamie's Photo",
+   "source": "https://www.flickr.com/photos/minamie/2316010665",
+   "counts": {},
+   "unclear": [
+    "car"
+   ],
+   "taxis": []
+  },
+  "e5c602d7128e2fbd": {
+   "split": "train",
+   "title": "Pic: In line, and having wait for two hours already, to cross the Turkey-Georgia border. #mongolrally",
+   "author": "Torrenegra",
+   "source": "https://www.flickr.com/photos/alextorrenegra/7716427818/",
+   "counts": {
+    "car": 4
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "e955e69ed98aa917": {
+   "split": "train",
+   "title": "Galata Bridge at Night",
+   "author": "Andrey Belenko",
+   "source": "https://www.flickr.com/photos/belenko/4482444494",
+   "counts": {
+    "street light": 5
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "ee678bae1bd01400": {
+   "split": "test",
+   "title": "Turkey",
+   "author": "Robbie Shade",
+   "source": "https://www.flickr.com/photos/rjshade/7979553158",
+   "counts": {
+    "person": 1,
+    "bicycle": 2
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "f228b004d59a4452": {
+   "split": "test",
+   "title": "Istanbul truck",
+   "author": "pocketcultures",
+   "source": "https://www.flickr.com/photos/pocketcultures/5062061100",
+   "counts": {
+    "car": 1,
+    "truck": 1
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "f55904f934ddc396": {
+   "split": "train",
+   "title": "Istanbul",
+   "author": "FaceMePLS",
+   "source": "https://www.flickr.com/photos/faceme/8003244393",
+   "counts": {
+    "car": 4
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "fa4eadb33c5460f4": {
+   "split": "train",
+   "title": "Outside home in Cappadocia",
+   "author": "Sara D.",
+   "source": "https://www.flickr.com/photos/absolutsara/17615613322",
+   "counts": {
+    "car": 3
+   },
+   "unclear": [],
+   "taxis": []
+  },
+  "fb175d04a9d56ec7": {
+   "split": "train",
+   "title": "Taksim, Taxi's and Teargas",
+   "author": "Seamus Travers",
+   "source": "https://www.flickr.com/photos/treamus/9349902405",
+   "counts": {
+    "person": 2,
+    "car": 1
+   },
+   "unclear": [],
+   "taxis": [
+    [
+     0.0003,
+     0.3842,
+     0.8821,
+     0.9997
+    ]
+   ]
+  },
+  "fb8e91c6e20ccb28": {
+   "split": "train",
+   "title": "Günaydın İstanbul...",
+   "author": "MzffR AKAR",
+   "source": "https://www.flickr.com/photos/53engineer/4331141996",
+   "counts": {
+    "car": 4
+   },
+   "unclear": [],
+   "taxis": []
+  }
+ }
+}

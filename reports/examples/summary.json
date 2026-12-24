@@ -1,90 +1,138 @@
 {
-  "avenue_traffic.jpg": {
+  "aqueduct_traffic.jpg": {
     "counts": {
-      "car": 8,
-      "truck": 1
+      "person": 2,
+      "car": 4,
+      "taxi": 4,
+      "minibus or van": 2,
+      "bus": 1,
+      "street light": 2
     },
     "redactions": {
-      "plate_band": 10
+      "face": 3,
+      "head_fallback": 5,
+      "plate_band": 23
     },
-    "redacted_area_fraction": 0.0202,
+    "redacted_area_fraction": 0.0845,
     "signs": [],
     "composition": {
-      "sky_fraction": 0.2979,
-      "vegetation_fraction": 0.0897,
-      "other_fraction": 0.6124
+      "sky_fraction": 0.0533,
+      "vegetation_fraction": 0.0022,
+      "other_fraction": 0.9446
     },
     "enhancement_applied": [],
-    "total_ms": 3968.01
+    "total_ms": 2191.13
   },
-  "bicycle_signal.jpg": {
+  "coastal_highway.jpg": {
     "counts": {
-      "traffic light": 2
-    },
-    "redactions": {},
-    "redacted_area_fraction": 0.0,
-    "signs": [],
-    "composition": {
-      "sky_fraction": 0.1995,
-      "vegetation_fraction": 0.0999,
-      "other_fraction": 0.7006
-    },
-    "enhancement_applied": [],
-    "total_ms": 6588.61
-  },
-  "rural_road_truck.jpg": {
-    "counts": {
-      "car": 1,
-      "truck": 1
+      "car": 9,
+      "taxi": 1,
+      "minibus or van": 2,
+      "bus": 1,
+      "street light": 7
     },
     "redactions": {
-      "plate_band": 2
+      "face": 2,
+      "head_fallback": 9,
+      "plate_band": 16
     },
-    "redacted_area_fraction": 0.0089,
+    "redacted_area_fraction": 0.0388,
     "signs": [],
     "composition": {
-      "sky_fraction": 0.1331,
-      "vegetation_fraction": 0.1202,
-      "other_fraction": 0.7467
+      "sky_fraction": 0.0,
+      "vegetation_fraction": 0.4555,
+      "other_fraction": 0.5445
     },
     "enhancement_applied": [],
-    "total_ms": 4417.01
+    "total_ms": 1788.18
   },
-  "signal_and_sign.jpg": {
+  "country_road_sign.jpg": {
     "counts": {
-      "traffic light": 2
+      "traffic sign": 1
     },
-    "redactions": {},
-    "redacted_area_fraction": 0.0,
+    "redactions": {
+      "plate_band": 1
+    },
+    "redacted_area_fraction": 0.0001,
     "signs": [
-      "ITSILANO",
-      "BEACH"
+      "Siverek 14",
+      "100"
     ],
     "composition": {
-      "sky_fraction": 0.0123,
-      "vegetation_fraction": 0.1608,
-      "other_fraction": 0.8269
+      "sky_fraction": 0.4738,
+      "vegetation_fraction": 0.0005,
+      "other_fraction": 0.5257
     },
-    "enhancement_applied": [],
-    "total_ms": 4499.47
+    "enhancement_applied": [
+      "white_balance"
+    ],
+    "total_ms": 1547.89
   },
-  "street_sign_hillside.jpg": {
+  "highway_signs.jpg": {
     "counts": {
-      "traffic light": 2
+      "person": 1,
+      "car": 9,
+      "taxi": 1,
+      "traffic sign": 3
     },
     "redactions": {
-      "face": 2
+      "face": 1,
+      "head_fallback": 6,
+      "plate_band": 41
     },
-    "redacted_area_fraction": 0.0017,
+    "redacted_area_fraction": 0.1226,
     "signs": [
-      "Laguna Ave"
+      "Samsun",
+      "Istanbul"
     ],
     "composition": {
-      "sky_fraction": 0.1314,
-      "vegetation_fraction": 0.0215,
-      "other_fraction": 0.8472
+      "sky_fraction": 0.0177,
+      "vegetation_fraction": 0.0243,
+      "other_fraction": 0.958
     },
     "enhancement_applied": [],
-    "total_ms": 3024.82
+    "total_ms": 4816.68
+  },
+  "hill_street.jpg": {
+    "counts": {
+      "person": 1,
+      "car": 3
+    },
+    "redactions": {
+      "head_fallback": 2,
+      "plate_band": 4
+    },
+    "redacted_area_fraction": 0.0136,
+    "signs": [],
+    "composition": {
+      "sky_fraction": 0.2258,
+      "vegetation_fraction": 0.0017,
+      "other_fraction": 0.7725
+    },
+    "enhancement_applied": [],
+    "total_ms": 1385.79
+  },
+  "sunset_avenue.jpg": {
+    "counts": {
+      "person": 3,
+      "car": 11,
+      "taxi": 8,
+      "bus": 1,
+      "street light": 12
+    },
+    "redactions": {
+      "face": 3,
+      "head_fallback": 18,
+      "plate_band": 37
+    },
+    "redacted_area_fraction": 0.0572,
+    "signs": [],
+    "composition": {
+      "sky_fraction": 0.3482,
+      "vegetation_fraction": 0.0296,
+      "other_fraction": 0.6222
+    },
+    "enhancement_applied": [],
+    "total_ms": 1126.89
   }
 }

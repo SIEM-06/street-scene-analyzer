@@ -38,10 +38,12 @@ def render(reports: Path) -> str:
     small = default["by_face_height"]["<24 px"]
     street = default["by_group"]["street"]
     band, heuristic = pc["band (default)"], pc["heuristic only"]
-    now, before = counting["detectors"]["accurate"], counting["baseline_v0_1"]
+    now, before = counting["detectors"]["accurate"], counting["baseline_v0_2"]["test"]
     fast = counting["detectors"]["fast"]["test"]["overall"]
     test, hits = now["test"], now["ranges_on_test"]
-    crowd, crowd_before = (counting["people_all_photos"][v] for v in ("v0.2", "v0.1"))
+    shared = now["test_shared_labels"]
+    few, crowd = (test["person_by_crowd_size"][k] for k in ("1-3 people", "4-9 people"))
+    taxi = counting["taxi"]
     eset_name = "coco_test" if "coco_test" in enhance else "samples"
     eset = enhance[eset_name]
     e = eset["by_degradation"]
@@ -87,17 +89,26 @@ def render(reports: Path) -> str:
         ("… classical plate detector only", "same",
          f"{pct(heuristic['overall']['recall'])} (redacts {pct(heuristic['mean_redacted_area'])})",
          "same", "anonymisation_eval.json"),
-        ("**Counting**, YOLOX-l with one threshold per class", "exact count per image and class",
-         f"**{pct(test['overall']['exact'])}** (±1: {pct(test['overall']['within1'])}, MAE {test['overall']['mae']:.2f}); v0.1: {pct(before['overall']['exact'])}, MAE {before['overall']['mae']:.2f}",
-         f"{counting['images']['test']} COCO val2017 street photos (test half)", "counting_eval.json"),
-        ("… photos with 10 or more people", "people miscounted per photo",
-         f"{crowd['10+ people']['mae']:.1f} (v0.1: {crowd_before['10+ people']['mae']:.1f}); exact in {pct(crowd['10+ people']['exact'], 0)}",
-         f"{crowd['10+ people']['n']} photos (both halves)", "counting_eval.json"),
+        ("**Counting**, 16 labels, D-FINE-L", "exact count per photo and label",
+         f"**{pct(test['overall']['exact'])}** (±1: {pct(test['overall']['within1'])}, average miscount {test['overall']['mae']:.2f})",
+         f"{counting['images']['test']} Open Images V7 street photos (test half)", "counting_eval.json"),
+        ("… the 7 labels that v0.2 knew", "average miscount per photo and label",
+         f"{shared['mae']:.2f} (v0.2, YOLOX-l: {before['overall']['mae']:.2f}); exact {pct(shared['exact'])} (v0.2: {pct(before['overall']['exact'])})",
+         "same", "counting_eval.json"),
+        ("… people", "people miscounted per photo",
+         f"{few['mae']:.1f} when 1 to 3 are there, {crowd['mae']:.1f} when 4 to 9 are there",
+         f"{few['n']} and {crowd['n']} photos", "counting_eval.json"),
         ("… range on the card", f"true count inside the range (target {pct(counting['range_target'], 0)})",
          f"**{pct(hits['all']['hit'])}**, on average {hits['all']['mean_width']:.1f} wide",
          f"{hits['all']['n']} counts, same photos", "counting_eval.json"),
-        ("… `--fast` (YOLOX-s)", "exact count per image and class",
-         f"{pct(fast['exact'])} (±1: {pct(fast['within1'])}, MAE {fast['mae']:.2f})", "same", "counting_eval.json"),
+        ("… `--fast` (D-FINE-S)", "exact count per photo and label",
+         f"{pct(fast['exact'])} (±1: {pct(fast['within1'])}, average miscount {fast['mae']:.2f})", "same", "counting_eval.json"),
+        ("**Taxi** colour rule, Turkish streets", "precision / recall",
+         f"**{pct(taxi['turkey']['precision'], 0)} / {pct(taxi['turkey']['recall'], 0)}**",
+         f"{taxi['turkey']['taxis']} taxis among {taxi['turkey']['taxis'] + taxi['turkey']['other_cars']} cars in {counting['images']['turkey']} photos", "counting_eval.json"),
+        ("… streets worldwide, where taxis come in any colour", "same",
+         f"{pct(taxi['test']['precision'], 0)} / {pct(taxi['test']['recall'], 0)}",
+         f"{taxi['test']['taxis']} taxis among {taxi['test']['taxis'] + taxi['test']['other_cars']} cars", "counting_eval.json"),
         ("**Enhancement**, haze", "SSIM before → after", ssim_row("haze"), edata,
          "enhancement_eval.json"),
         ("… low light", "same", ssim_row("low_light"), "same", "enhancement_eval.json"),

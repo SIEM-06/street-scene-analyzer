@@ -8,6 +8,8 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
+from street_scene.labels import LABELS
+
 STAGE_ORDER = ("enhance", "anonymise", "count", "compose", "ocr", "card")
 
 
@@ -75,37 +77,30 @@ class AnonymiseConfig(_Section):
 
 
 class CountConfig(_Section):
-    score: float = Field(0.25, description="confidence threshold for classes not listed below")
+    score: float = Field(0.5, description="confidence threshold for labels not listed below")
     class_scores: dict[str, float] = Field(
         default_factory=lambda: {
-            "person": 0.25,
-            "car": 0.35,
-            "bus": 0.5,
-            "truck": 0.5,
-            "bicycle": 0.3,
-            "motorcycle": 0.35,
-            "traffic light": 0.2,
-            "stop sign": 0.5,
+            "person": 0.5,
+            "car": 0.6,
+            "taxi": 0.6,
+            "minibus or van": 0.6,
+            "bus": 0.6,
+            "truck": 0.65,
+            "ambulance": 0.6,
+            "motorcycle": 0.55,
+            "bicycle": 0.45,
+            "traffic light": 0.7,
+            "traffic sign": 0.65,
+            "street light": 0.5,
+            "bin": 0.65,
+            "dog": 0.6,
         },
-        description="threshold per class, each chosen for the lowest count error on the dev "
+        description="threshold per label, each chosen for the lowest count error on the dev "
         "half of the counting benchmark, see reports/counting_eval.json",
     )
-    nms_iou: float = 0.45
+    nms_iou: float = Field(0.7, description="boxes of one label that overlap more are one object")
     classes: list[str] = Field(
-        default_factory=lambda: [
-            "person",
-            "bicycle",
-            "car",
-            "motorcycle",
-            "bus",
-            "truck",
-            "traffic light",
-            "stop sign",
-            "bench",
-            "fire hydrant",
-            "parking meter",
-            "dog",
-        ]
+        default_factory=lambda: list(LABELS), description="labels on the scene card"
     )
 
     def threshold(self, label: str) -> float:
@@ -145,8 +140,8 @@ class ModelsConfig(BaseModel):
     dir: str = Field("models", description="directory that holds the downloaded ONNX files")
     detector: Literal["accurate", "fast"] = Field(
         "accurate",
-        description="accurate = YOLOX-l; fast = YOLOX-s, about a quarter of the time and "
-        "more people missed (download it with: street-scene models --fast)",
+        description="accurate = D-FINE-L; fast = D-FINE-S, under half the time and slightly "
+        "less exact counts (download it with: street-scene models --fast)",
     )
     intra_op_threads: int = Field(0, description="0 lets onnxruntime decide")
 

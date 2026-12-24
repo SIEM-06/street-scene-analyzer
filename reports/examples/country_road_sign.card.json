@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.2",
+  "tool": "street-scene-analyzer 0.3.0",
+  "source": "country_road_sign.jpg",
+  "image": {
+    "width": 1024,
+    "height": 681
+  },
+  "privacy": {
+    "anonymised": true,
+    "mode": "default",
+    "method": "blur",
+    "redactions": {
+      "plate_band": 1
+    },
+    "redacted_area_fraction": 0.0001,
+    "note": "Blurring is best-effort and not a legal anonymisation guarantee."
+  },
+  "enhancement": {
+    "diagnostics": {
+      "mean_luma": 0.3929,
+      "spread": 0.3294,
+      "haze": 0.1515,
+      "noise_sigma": 0.7413,
+      "cast": 0.4224
+    },
+    "applied": [
+      "white_balance"
+    ]
+  },
+  "counts": {
+    "traffic sign": 1
+  },
+  "count_ranges": {
+    "traffic sign": [
+      0,
+      3
+    ]
+  },
+  "objects": [
+    {
+      "label": "traffic sign",
+      "score": 0.881,
+      "box": [
+        547,
+        411,
+        778,
+        497
+      ]
+    }
+  ],
+  "composition": {
+    "method": "colour-position heuristic (not semantic segmentation)",
+    "sky_fraction": 0.4738,
+    "vegetation_fraction": 0.0005,
+    "other_fraction": 0.5257
+  },
+  "signs": [
+    {
+      "text": "Siverek 14",
+      "confidence": 79.0,
+      "box": [
+        553,
+        416,
+        762,
+        447
+      ]
+    },
+    {
+      "text": "100",
+      "confidence": 96.0,
+      "box": [
+        716,
+        464,
+        761,
+        480
+      ]
+    }
+  ],
+  "timings_ms": {
+    "enhance": 87.51,
+    "anonymise": 322.82,
+    "count": 0.1,
+    "compose": 6.39,
+    "ocr": 1129.53,
+    "card": 1.54,
+    "total": 1547.89
+  },
+  "warnings": []
+}

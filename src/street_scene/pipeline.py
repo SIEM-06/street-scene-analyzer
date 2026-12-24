@@ -57,10 +57,10 @@ class Resources:
     @property
     def object_detector(self) -> ObjectDetector:
         if self._objects is None:
-            from street_scene.detectors.yolox import YoloxDetector
+            from street_scene.detectors.dfine import DFineDetector
 
             cfg = self._config
-            self._objects = YoloxDetector(
+            self._objects = DFineDetector(
                 model_path(DETECTOR_MODELS[cfg.models.detector], cfg.models.dir),
                 nms_iou=cfg.count.nms_iou,
                 intra_op_threads=cfg.models.intra_op_threads,
