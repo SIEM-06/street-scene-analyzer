@@ -47,7 +47,7 @@ street-scene = "street_scene.cli:app"
 where = ["src"]
 
 [tool.setuptools.package-data]
-street_scene = ["data/*.txt", "data/*.json"]
+street_scene = ["data/*.txt", "data/*.json", "data/*.gz"]
 
 [tool.ruff]
 line-length = 100
